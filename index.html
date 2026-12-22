@@ -1,148 +1,199 @@
 <!doctype html>
-<html lang="pt-BR">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Academia</title>
-<meta name="description" content="O peso certo de cada exercício.">
-<meta name="theme-color" content="#F3F4F6" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#121212" media="(prefers-color-scheme: dark)">
+<title>Gym</title>
+<meta name="description" content="The right weight for every exercise.">
+<meta name="theme-color" content="#000000">
+<meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Academia">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Gym">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icones/icone-180.png">
-<link rel="icon" href="icones/icone.svg" type="image/svg+xml">
+<link rel="icon" href="icones/icone-180.png">
+<link rel="preload" href="esculturas/gear.webp" as="image">
+<link rel="preload" href="fonts/funnel-display-latin.woff2" as="font" type="font/woff2" crossorigin>
 <style>
-@font-face{font-family:'Plus Jakarta Sans';src:url(fonts/plus-jakarta-sans-latin.woff2) format('woff2');font-weight:200 800;font-display:swap}
-:root{
-  --bg:#F3F4F6;--surf:#FFF;--ink:#111;--mut:#5A5D61;--line:#DFE1E5;--line2:#C6C9CE;
-  --pino:#F5C400;--sobre-pino:#17150A;--placa:#3B3F43;--placa-t:#F4F4F2;--haste:#9DA2A8;
-  --ruim:#A3262A;--alt:34px;--f:'Plus Jakarta Sans','Segoe UI',system-ui,sans-serif;color-scheme:light}
-@media (prefers-color-scheme:dark){:root{
-  --bg:#121212;--surf:#1C1C1D;--ink:#F1F1EF;--mut:#A8A8A5;--line:#2B2B2D;--line2:#434347;
-  --placa:#50555A;--haste:#5F646A;--ruim:#FF9A95;color-scheme:dark}}
-*{box-sizing:border-box}
-html{-webkit-text-size-adjust:100%}
+@font-face{font-family:'Funnel Display';src:url(fonts/funnel-display-latin.woff2) format('woff2');font-weight:300 800;font-display:swap}
+@property --p{syntax:'<number>';inherits:true;initial-value:1}
+@property --g{syntax:'<angle>';inherits:false;initial-value:0deg}
+:root{color-scheme:dark;
+  --bg:#000;--vidro:rgb(0 0 0/.16);--surf:rgb(255 255 255/.07);--surf2:rgb(255 255 255/.13);--etiq:rgb(0 0 0/.5);--claro:#FFF;--ink:#FFF;--mut:#C9C9D2;--preto:#000;
+  /* borda do vidro: luz em cima à esquerda, volta fraca embaixo à direita */
+  --fio:inset 1.2px 1.4px 1px -.4px rgb(255 255 255/.62),inset -1px -1.2px 1px -.4px rgb(255 255 255/.34),inset 0 0 0 .6px rgb(255 255 255/.16),inset 0 -9px 16px -12px rgb(255 255 255/.3);
+  --c:#3DFF8A;--d:#00C2A0;--alt:36px;--f:'Funnel Display',system-ui,sans-serif;
+  --sai:cubic-bezier(.23,1,.32,1);--mola:cubic-bezier(.34,1.35,.64,1)}
+/* em cada elemento, senão o degradê fica preso na cor da raiz */
+*{--tinta:linear-gradient(100deg,var(--c),var(--d));box-sizing:border-box}
+#ceu{position:fixed;inset:0;width:100%;height:100%;z-index:-1;background:linear-gradient(#000 40%,#00553a 66%,#b8ff6a 73%,#000 73%)}
+html{-webkit-text-size-adjust:100%;background:var(--bg)}
 html,body{overflow-x:clip;height:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.45 var(--f);font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
+body{margin:0;color:var(--ink);font:400 16px/1.4 var(--f);font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
 button,input{font:inherit;color:inherit}
-button{cursor:pointer;border:0;background:none;padding:0;touch-action:manipulation;transition:transform .12s}
+button{cursor:pointer;border:0;background:none;padding:0;touch-action:manipulation;user-select:none;-webkit-user-select:none;transition:transform .2s var(--mola)}
 button:active{transform:scale(.96)}
-:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
 [hidden]{display:none!important}
-h1,h2,h3{margin:0;font-weight:650;letter-spacing:-.02em;text-wrap:balance}
-svg{display:block;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
-.mut{color:var(--mut)} .p{font-size:14px}
-.ic{width:44px;height:44px;display:grid;place-items:center;flex:none}
-.bt{min-height:48px;padding:0 18px;border:1px solid var(--line2);border-radius:4px;background:var(--surf);font-weight:600}
-.bt.pri{background:var(--pino);border-color:var(--pino);color:var(--sobre-pino)}
-.bt:disabled{background:var(--line);border-color:var(--line);color:var(--mut);cursor:default}
+h1,h2,h3{margin:0;font-weight:700;letter-spacing:-.025em;text-wrap:balance}
+svg{display:block;fill:currentColor}
+.mut{color:var(--mut)} .p{font-size:15px}
+.ic{width:48px;height:48px;display:grid;place-items:center;flex:none;border-radius:50%;background:var(--surf);box-shadow:var(--fio)}
+.bt{min-height:52px;padding:0 20px;border-radius:26px;background:var(--surf);box-shadow:var(--fio);font-weight:640}
+.bt.pri{background:var(--claro);box-shadow:none;color:var(--preto);font-weight:700;font-size:19px;letter-spacing:-.01em}
+.bt:disabled{background:var(--surf);color:var(--mut);cursor:default}
+/* esculturas: 13 quadros lado a lado, o giro escolhe um */
+.esc{display:block;flex:none;aspect-ratio:1}
+/* aparelhos: 4 tipos por 6 cores numa imagem só */
+.ap{display:block;flex:none;width:60px;height:60px;border-radius:18px;background:url(esculturas/gear.webp) 0 0/400% 600%}
+.ap img{width:100%;height:100%;object-fit:cover;border-radius:inherit;display:block}
 
 /* lista */
-#lista{padding:calc(env(safe-area-inset-top) + 10px) 16px calc(env(safe-area-inset-bottom) + 170px)}
+#lista{min-height:100%;padding:calc(env(safe-area-inset-top) + 12px) 16px calc(env(safe-area-inset-bottom) + 170px)}
 .topo{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:52px}
-.topo h1{font-size:24px}
-.grupos{display:flex;gap:4px;overflow-x:auto;touch-action:pan-x;margin:0 -16px;padding:0 12px;scrollbar-width:none}
-.grupos::-webkit-scrollbar{display:none}
-.aba{min-height:46px;min-width:44px;padding:0 8px;color:var(--mut);font-weight:500;font-size:15px;white-space:nowrap;border-bottom:2px solid transparent}
-.aba[aria-pressed=true]{color:var(--ink);border-color:var(--ink)}
-.sec{font-size:15px;font-weight:600;margin:24px 0 4px;color:var(--mut);letter-spacing:0}
-.item{display:flex;align-items:center;gap:12px;width:100%;text-align:left;min-height:76px;padding:8px 0;border-bottom:1px solid var(--line)}
-.item[aria-current=true]{background:var(--surf)}
-.foto{width:56px;height:56px;border-radius:4px;flex:none;object-fit:cover;background:var(--line);display:grid;place-items:center;color:var(--mut);outline:1px solid rgb(128 128 128/.15);outline-offset:-1px}
-.item b{display:block;font-weight:600;line-height:1.25}
-.item .kg{margin-left:auto;text-align:right;font-size:28px;font-weight:650;letter-spacing:-.02em;white-space:nowrap;line-height:1.1}
-.item .kg small,.peso small{font-size:14px;font-weight:500;letter-spacing:0;color:var(--mut)}
-.item .kg i{display:block;font-style:normal;font-size:12px;font-weight:500;letter-spacing:0;color:var(--mut)}
-.vazio{padding:15vh 0 0;max-width:20em}
-.vazio h2{font-size:34px;line-height:1.1;margin-bottom:12px}
-.barra{position:fixed;left:0;right:0;bottom:0;padding:12px 16px calc(env(safe-area-inset-bottom) + 12px);background:var(--bg);border-top:1px solid var(--line);z-index:5}
-#lista .barra .bt.pri{width:100%;min-height:54px}
-.volta{display:flex;justify-content:space-between;align-items:center;width:100%;min-height:48px;font-weight:600;margin-bottom:8px}
-.volta b{font-size:24px;font-weight:650}
+.heroi{display:flex;align-items:center;gap:14px;height:132px;position:relative}
+.heroi h1{font-size:46px;line-height:1;position:relative;z-index:1;text-shadow:0 0 24px #000,0 0 6px rgb(0 0 0/.7)}
+.heroi .ic{position:relative;z-index:1} .heroi .esc{position:absolute;right:-12px;top:-16px;width:176px} .heroi.longo h1{font-size:38px} .heroi.longo .esc{right:-52px}
+/* casa: seis esculturas flutuando na paisagem */
+.mundo{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:repeat(3,1fr);height:calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 126px);min-height:480px;--t:min(48vw,26dvh,230px)}
+.parte{display:grid;justify-items:center;align-content:center;position:relative}
+.mundo .parte{animation:boia var(--s) ease-in-out infinite alternate}
+.mundo .esc{width:var(--t)}
+.nm{position:absolute;bottom:4%;font-weight:700;letter-spacing:-.02em;font-size:22px;line-height:1.1;text-align:center;text-shadow:0 0 14px #000,0 0 5px #000,0 1px 2px #000}
+.nm small{display:block;font:500 13px/1.4 var(--f);color:var(--ink)}
+@keyframes boia{from{translate:0 -4px}to{translate:0 6px}}
+.partes{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));margin:6px -8px 14px;padding:4px;border-radius:34px;background:var(--vidro);box-shadow:var(--fio)}
+.partes .parte{min-height:56px;border-radius:30px} .partes .esc{width:54px;transition:scale .4s var(--mola)}
+.partes .parte[aria-pressed=true]{background:var(--surf2);box-shadow:var(--fio)} .partes .parte[aria-pressed=true] .esc{scale:1.12}
+.partes .parte[aria-pressed=false] .esc{filter:brightness(.8)}
+@keyframes chega{from{opacity:0;translate:0 26px}}
+.entra .item,.entra .falta{animation:chega .42s var(--sai) both;animation-delay:calc(var(--i,8)*34ms)}
+/* a troca de tela nunca segura o dedo */
+::view-transition{pointer-events:none}
+::view-transition-group(*){animation-duration:.42s;animation-timing-function:var(--sai)}
+::view-transition-old(root),::view-transition-new(root){animation-duration:.2s}
+.item{display:flex;align-items:center;gap:12px;width:100%;text-align:left;min-height:82px;padding:9px 18px 9px 10px;border-radius:28px;background:var(--vidro);box-shadow:var(--fio);margin-bottom:8px}
+.item[aria-current=true]{box-shadow:inset 0 0 0 3px var(--c)}
+.item b{display:block;font-weight:620;font-size:17px;line-height:1.2}
+.item .kg{margin-left:auto;text-align:right;font-weight:700;letter-spacing:-.03em;font-size:32px;white-space:nowrap;line-height:1.05}
+.item .kg small,.peso small{letter-spacing:0;font:500 15px var(--f);color:var(--mut)}
+.peso small{font-size:22px;font-weight:640;letter-spacing:-.01em;color:var(--ink)}
+.item .kg i{display:block;font:600 13px/1.4 var(--f);color:var(--mut)} .item .kg i.sobe{color:var(--c)}
+.def{display:inline-block;letter-spacing:0;font:640 15px/1.4 var(--f);background:var(--surf2);border-radius:18px;padding:9px 14px}
+.falta{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:60px;margin-top:18px;padding:0 20px;border-radius:30px;background:var(--surf);box-shadow:var(--fio);font-weight:620;text-align:left}
+.falta b{min-width:36px;height:36px;padding:0 8px;border-radius:18px;display:grid;place-items:center;background:var(--claro);color:var(--preto);font:700 17px var(--f)}
+.barra{position:fixed;left:0;right:0;bottom:0;padding:30px 16px calc(env(safe-area-inset-bottom) + 14px);z-index:5}
+.barra::before{content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(transparent,rgb(0 0 0/.5));-webkit-backdrop-filter:blur(7px);backdrop-filter:blur(7px);-webkit-mask:linear-gradient(transparent,#000 45%);mask:linear-gradient(transparent,#000 45%)}
+.dupla{display:flex;gap:10px} .dupla .ic{width:60px;height:60px}
+.dupla .bt.pri{background:var(--surf2);box-shadow:var(--fio);color:var(--ink)}
+.dupla .bt{flex:1;display:flex;align-items:center;justify-content:center;gap:10px;min-height:60px;border-radius:30px}
+.volta{display:flex;justify-content:space-between;align-items:center;width:100%;min-height:54px;padding:0 20px;border-radius:27px;background:var(--surf);box-shadow:var(--fio);font-weight:620;margin-bottom:8px}
+.volta b{font:700 24px var(--f);color:var(--c)}
 
-/* exercício */
-#ex{display:none;padding:calc(env(safe-area-inset-top) + 6px) 16px calc(env(safe-area-inset-bottom) + 190px)}
+/* exercício: a luz da parte do corpo toma a tela */
+#ex{display:none;min-height:100%;padding:calc(env(safe-area-inset-top) + 10px) 16px calc(env(safe-area-inset-bottom) + 210px)}
 body[data-tela=ex] #ex{display:block} body[data-tela=ex] #lista{display:none}
-.cab{display:flex;align-items:center;gap:4px;margin:0 -10px}
-.cab h2{flex:1;font-size:20px;line-height:1.2}
-.palco{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px;margin-top:8px;align-items:center}
-.pilha{position:relative;height:min(42vh,374px);min-height:238px}
-.pilha::before,.pilha::after{content:'';position:absolute;top:0;bottom:0;width:4px;background:var(--haste);left:24%}
+.cab{display:flex;align-items:center;gap:10px}
+.cab h2{flex:1;font-size:25px;line-height:1.1;overflow-wrap:anywhere;text-shadow:0 0 16px #000,0 0 5px #000}
+.cab h2.g{font-size:21px} .cab .ap{width:52px;height:52px}
+.palco{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:26px;margin-top:16px;align-items:center}
+.pilha{position:relative;height:min(40vh,360px);min-height:240px}
+.pilha::before,.pilha::after{content:'';position:absolute;top:0;bottom:0;width:4px;background:linear-gradient(90deg,#fff,#8a8a96);left:24%}
 .pilha::after{left:auto;right:24%}
-.rolo{position:absolute;inset:0;overflow-y:scroll;scroll-snap-type:y mandatory;scrollbar-width:none;overscroll-behavior:contain;z-index:1;padding:calc(50% - var(--alt)/2) 0;touch-action:pan-y}
+.rolo{position:absolute;inset:0;overflow-y:scroll;scroll-snap-type:y mandatory;scrollbar-width:none;overscroll-behavior:contain;z-index:1;touch-action:pan-y}
 .rolo::-webkit-scrollbar{display:none}
-.pl{height:var(--alt);scroll-snap-align:center;padding:1px 0}
-.pl span{display:flex;align-items:center;height:100%;padding-left:12px;background:var(--placa);color:var(--placa-t);border-radius:2px;font-size:14px;font-weight:600;box-shadow:inset 0 1px 0 rgb(255 255 255/.16)}
-.pl span::after{content:'';width:7px;height:7px;border-radius:50%;background:#111;margin:0 auto;translate:-9px 0}
-.solto{position:absolute;left:0;right:0;top:calc(50% + var(--alt)/2);bottom:0;background:var(--bg);opacity:.68;z-index:2;pointer-events:none}
-.pino{position:absolute;z-index:3;top:50%;right:-14px;width:calc(50% + 14px);height:8px;margin-top:-4px;pointer-events:none;background:linear-gradient(#E3E5E8,#8C9197);border-radius:4px}
-.pino::after{content:'';position:absolute;right:-6px;top:-10px;width:28px;height:28px;border-radius:50%;background:var(--pino);box-shadow:inset 0 -3px 0 rgb(0 0 0/.16),0 1px 3px rgb(0 0 0/.35)}
-@keyframes sobe{0%,100%{transform:none}45%{transform:translateY(-14px)}}
+.pl{height:var(--alt);scroll-snap-align:center;padding:1.5px 0;cursor:pointer}
+.pl span{display:flex;align-items:center;height:100%;padding-left:14px;background:rgb(8 8 11/.6);box-shadow:var(--fio);color:var(--ink);border-radius:9px;font:700 16px var(--f);transition:background .18s,color .18s}
+.pl.em span{background:linear-gradient(rgb(255 255 255/.34),rgb(255 255 255/.04) 46%,rgb(255 255 255/.16)),linear-gradient(100deg,var(--c),var(--d));background:linear-gradient(rgb(255 255 255/.34),rgb(255 255 255/.04) 46%,rgb(255 255 255/.16)),color-mix(in srgb,var(--d) 26%,rgb(20 20 26/.5));text-shadow:0 0 5px rgb(0 0 0/.6)}
+.pl span::after{content:'';width:8px;height:8px;border-radius:50%;background:rgb(0 0 0/.75);box-shadow:0 1px 0 rgb(255 255 255/.3);margin:0 auto;translate:-10px 0}
+.pino{position:absolute;z-index:3;top:50%;right:-16px;width:calc(50% + 16px);height:9px;margin-top:-4.5px;pointer-events:none;background:linear-gradient(#fff,#9a9aa6);border-radius:5px}
+.pino::after{content:'';position:absolute;right:-10px;top:-14px;width:37px;height:37px;border-radius:50%;background:radial-gradient(circle at 34% 26%,#fff 0 9%,transparent 30%),radial-gradient(circle at 60% 82%,rgb(255 255 255/.75),transparent 42%),radial-gradient(circle,color-mix(in srgb,var(--c) 45%,rgb(255 255 255/.4)) 40%,rgb(255 255 255/.85))}
+@keyframes sobe{0%,100%{transform:none}45%{transform:translateY(-16px)}}
 .sobe .pl.em span,.sobe .pino{animation:sobe .7s cubic-bezier(.3,.7,.3,1)}
-.peso{font-size:68px;font-weight:650;letter-spacing:-.045em;line-height:1;white-space:nowrap}
-.peso.g{font-size:52px}
-.mm{display:flex;gap:8px;margin:12px 0}
-.mm button{width:56px;height:48px;border:1px solid var(--line2);border-radius:4px;background:var(--surf);display:grid;place-items:center}
-.sobe-peso{display:flex;width:100%;align-items:center;justify-content:space-between;gap:12px;text-align:left;border:2px solid var(--pino);background:var(--surf);border-radius:4px;padding:10px 14px;min-height:56px;margin-top:16px;font-weight:600}
-.sobe-peso span{display:block;font-size:14px;font-weight:400;color:var(--mut)}
-.series{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:8px;margin-top:18px}
-.sr{min-height:56px;border:1px dashed var(--line2);border-radius:4px;display:grid;place-content:center;text-align:center;font-size:12px;color:var(--mut)}
-.sr b{display:block;font-size:20px;line-height:1.1;font-weight:650;color:var(--ink)}
-.sr.ok{background:var(--ink);border:1px solid var(--ink);color:var(--bg)} .sr.ok b{color:var(--bg)}
-.sr.agora{border:2px solid var(--ink)}
-.hist{margin-top:26px} .hist h3{font-size:15px;color:var(--mut);font-weight:600;letter-spacing:0}
-.hist div{display:flex;gap:12px;justify-content:space-between;padding:11px 0;border-bottom:1px solid var(--line)}
-.hist strong{font-weight:600}
-.acao{display:flex;gap:12px;align-items:center}
-.reps{display:flex;align-items:center;flex:none}
-.reps button{width:46px;height:58px;display:grid;place-items:center}
-.reps output{min-width:44px;text-align:center;font-size:26px;font-weight:650;line-height:1}
-.reps small{display:block;font-size:12px;font-weight:500;color:var(--mut);margin-top:3px}
-.acao .bt.pri{flex:1;min-height:58px;font-size:18px}
-.desc{display:grid;grid-template-columns:1fr auto auto;gap:8px;align-items:center}
-.desc .t{font-size:56px;font-weight:650;letter-spacing:-.04em;line-height:1}
-.trilho{height:4px;background:var(--line);margin:-12px -16px 12px;overflow:hidden}
-.trilho i{display:block;height:100%;background:var(--pino);transform-origin:left}
-.dica{margin:0 0 8px;font-size:14px;color:var(--mut)}
+.peso{font:700 108px/.95 var(--f);letter-spacing:-.05em;padding-bottom:8px;white-space:nowrap;text-shadow:0 0 30px #000,0 0 8px rgb(0 0 0/.8)}
+.peso.g{font-size:88px} .peso.gg{font-size:70px}
+.mm{display:flex;gap:8px;margin:14px 0}
+.lado .mut{display:inline-block;background:var(--etiq);border-radius:14px;padding:5px 12px;color:var(--ink)}
+.mm button{width:60px;height:54px;border-radius:27px;background:rgb(0 0 0/.2);box-shadow:var(--fio);color:var(--ink);display:grid;place-items:center}
+.sobe-peso{display:flex;width:100%;align-items:center;justify-content:space-between;gap:12px;text-align:left;background:var(--surf);box-shadow:var(--fio);border-radius:28px;padding:12px 20px;min-height:64px;margin-top:20px;font-weight:660;color:var(--c)}
+.sobe-peso span{display:block;font-size:15px;font-weight:400;color:var(--mut)}
+.series{display:flex;flex-wrap:wrap;gap:12px;margin-top:22px}
+.sr{display:grid;justify-items:center;gap:5px;font-size:13px;font-weight:600;min-width:64px}
+.sr span{background:var(--etiq);border-radius:12px;padding:3px 10px}
+.sr b{display:grid;place-items:center;width:64px;height:64px;border-radius:50%;font:700 24px var(--f);background:rgb(0 0 0/.34);box-shadow:var(--fio);color:var(--ink);text-shadow:0 0 6px #000,0 0 2px #000}
+.sr.agora b{background:var(--claro);color:var(--preto);text-shadow:none}
+.sr.ok b{background:radial-gradient(circle at 34% 20%,rgb(255 255 255/.8) 0 5%,transparent 30%),color-mix(in srgb,var(--c) 34%,transparent);color:var(--ink)}
+@keyframes nasce{from{transform:translateY(60px) scale(.4);opacity:0}}
+.sr.nova b{animation:nasce .6s var(--mola)}
+.hist{margin-top:24px;background:var(--vidro);box-shadow:var(--fio);border-radius:28px;padding:16px 20px} .hist h3{font:660 17px/1.3 var(--f)}
+.hist div{display:flex;gap:12px;justify-content:space-between;padding:11px 0}
+.hist strong{font-weight:640}
+.acao{display:flex;gap:10px;align-items:center}
+.reps{display:flex;align-items:center;flex:none;background:var(--surf);box-shadow:var(--fio);border-radius:33px;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.reps button{width:46px;height:66px;display:grid;place-items:center}
+.reps output{min-width:40px;text-align:center;font:700 27px/1 var(--f)}
+.reps small{display:block;font:500 12px var(--f);color:var(--mut);margin-top:3px}
+/* tocar registra; arrastar para cima também, e a luz sobe junto com o dedo */
+.acao .bt{flex:1;min-height:66px;border-radius:33px;display:flex;align-items:center;justify-content:center;gap:8px;touch-action:none;transition:translate .45s var(--mola),scale .2s}
+.acao .bt.leva{transition:none} .acao .bt.solta{background:var(--tinta);color:var(--preto);scale:1.05}
+.acao .bt.pri svg{animation:chama 1.5s ease-in-out infinite}
+@keyframes chama{50%{transform:translateY(-5px)}}
+.dica{margin:0 0 10px;padding-left:4px;font-size:15px;color:var(--ink);text-shadow:0 0 8px #000}
+/* a borda acesa é o descanso que falta; o relógio abre a partir do botão */
+.desc{display:grid;grid-template-columns:1fr auto auto;gap:8px;align-items:center;padding:14px 14px 14px 24px;border-radius:46px;border:4px solid transparent;box-shadow:var(--fio);background:rgb(0 0 0/.22);-webkit-backdrop-filter:blur(10px) saturate(1.5);backdrop-filter:blur(10px) saturate(1.5);position:relative}
+.desc::before{content:'';position:absolute;inset:-4px;border-radius:inherit;padding:4px;pointer-events:none;background:conic-gradient(#fff,var(--c) calc(var(--p)*360deg),rgb(255 255 255/.14) 0);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;transition:--p .3s linear}
+.desc.abre{animation:abre .5s var(--sai)}
+@keyframes abre{from{clip-path:inset(8px 0 8px 52% round 46px)}to{clip-path:inset(0 0 0 0 round 46px)}}
+.desc .t{font:700 50px/1 var(--f)}
+.desc .bt{padding:0 16px}
+.borda{position:fixed;inset:0;z-index:20;pointer-events:none;padding:5px;border-radius:48px;background:conic-gradient(from var(--g),transparent 0 50%,var(--d) 72%,var(--c) 90%,#fff 98%,transparent);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:corre 1s ease-in-out both}
+@keyframes corre{from{--g:120deg;opacity:0}20%{opacity:1}80%{opacity:1}to{--g:540deg;opacity:0}}
 
 /* gaveta */
-dialog{border:0;padding:0;margin:auto auto 0;width:100%;max-width:560px;max-height:92dvh;background:var(--bg);color:var(--ink);border-radius:8px 8px 0 0;overflow-y:auto;overscroll-behavior:contain}
-dialog::backdrop{background:rgb(0 0 0/.5)}
-.gav{padding:12px 16px 0}
-.gav h2{font-size:22px} .gav h3{font-size:14px;font-weight:600;color:var(--mut);letter-spacing:0;margin:18px 0 6px}
+dialog{border:0;padding:0;margin:auto auto 0;width:100%;max-width:560px;max-height:92dvh;background:rgb(10 10 14/.66);-webkit-backdrop-filter:blur(26px) saturate(1.7);backdrop-filter:blur(26px) saturate(1.7);color:var(--ink);border-radius:32px 32px 0 0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;box-shadow:inset 0 1.4px 1px rgb(255 255 255/.5),inset 1px 0 1px rgb(255 255 255/.16)}
+dialog::backdrop{background:rgb(0 0 0/.3)}
+dialog[open]{animation:chega .36s var(--sai)}
+.gav{padding:18px 18px 0}
+.gav h2{font-size:27px} .gav h3{font:660 17px/1.3 var(--f);margin:24px 0 10px} .gav h3 em{font-style:normal;color:var(--c)}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
-.chip{min-height:44px;min-width:48px;padding:0 14px;border:1px solid var(--line2);border-radius:999px;font-size:15px;background:var(--surf)}
-.chip[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
-.campo{width:100%;min-height:50px;border:1px solid var(--line2);border-radius:4px;background:var(--surf);padding:0 14px;font-size:16px}
-.fotobt{display:flex;align-items:center;gap:14px;width:100%;min-height:76px;border:1px dashed var(--line2);border-radius:4px;padding:9px 12px;font-weight:600;cursor:pointer;margin-top:10px}
+.chip{min-height:46px;min-width:50px;padding:0 16px;border-radius:23px;background:var(--surf2);box-shadow:var(--fio);font-weight:580}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--preto)}
+.campo{width:100%;min-height:56px;border:0;box-shadow:var(--fio);border-radius:28px;background:var(--surf2);padding:0 20px;font-size:17px}
+.campo::placeholder{color:var(--mut)}
+.fotobt{display:flex;align-items:center;gap:14px;width:100%;min-height:84px;border-radius:28px;background:var(--surf);box-shadow:var(--fio);padding:12px 16px;font-weight:640;font-size:17px;cursor:pointer;margin-top:12px}
 .fotobt input{position:absolute;opacity:0;width:1px;height:1px}
-.fotobt:focus-within{outline:2px solid var(--ink)}
-.cat button{display:block;width:100%;text-align:left;padding:10px 0;min-height:56px;border-bottom:1px solid var(--line)}
-.cat b{font-weight:600;display:block}
-.fim{position:sticky;bottom:0;background:var(--bg);padding:12px 0 calc(env(safe-area-inset-bottom) + 14px);margin-top:16px}
-.fim .bt{width:100%}
-.linha{display:flex;justify-content:space-between;align-items:center;min-height:56px;border-bottom:1px solid var(--line);gap:12px}
-.linha .mm{margin:0;align-items:center} .linha output{min-width:58px;text-align:center;font-weight:600}
-#aviso{position:fixed;left:16px;right:16px;bottom:calc(env(safe-area-inset-bottom) + 150px);margin:auto;max-width:420px;background:var(--ink);color:var(--bg);border-radius:4px;padding:4px 6px 4px 16px;min-height:52px;display:flex;align-items:center;justify-content:space-between;gap:12px;z-index:9;inset-block-start:auto;border:0}
-#aviso button{min-height:44px;min-width:44px;padding:0 12px;font-weight:650;text-decoration:underline;text-underline-offset:3px}
+.fotobt:focus-within{outline:3px solid var(--ink)}
+.fotobt .ap{background:var(--surf2);display:grid;place-items:center}
+.cat button{display:block;width:100%;text-align:left;padding:11px 0;min-height:60px}
+.cat b,.conf b{font-weight:620;display:block;font-size:17px;line-height:1.25}
+.conf{display:flex;align-items:center;gap:8px;padding:12px 0} .conf>span{flex:1}
+.conf .bt{min-height:46px;padding:0 14px;background:var(--surf2);box-shadow:none;white-space:nowrap} .conf .bt.sim{background:var(--claro);color:var(--preto)}
+.fim{position:sticky;bottom:0;background:linear-gradient(transparent,rgb(10 10 14/.9) 26px);padding:20px 0 calc(env(safe-area-inset-bottom) + 16px);margin-top:14px}
+.fim .bt{width:100%;min-height:60px;border-radius:30px}
+.linha{display:flex;justify-content:space-between;align-items:center;min-height:64px;gap:12px}
+.linha .mm{margin:0;align-items:center} .linha .mm button{width:52px;height:46px} .linha output{min-width:58px;text-align:center;font:700 19px var(--f)}
+#aviso{animation:chega .3s var(--sai);position:fixed;left:16px;right:16px;bottom:calc(env(safe-area-inset-bottom) + 170px);margin:auto;max-width:420px;background:var(--ink);color:var(--preto);border-radius:28px;padding:4px 8px 4px 20px;min-height:56px;display:flex;align-items:center;justify-content:space-between;gap:12px;z-index:9;font-weight:580}
+#aviso button{min-height:46px;min-width:46px;padding:0 14px;font-weight:700}
 
 @media (min-width:900px){
-  body,body[data-tela=ex]{display:grid;grid-template-columns:minmax(360px,1fr) 2fr;height:100dvh;overflow:hidden}
-  #lista,body[data-tela=ex] #lista{display:block;overflow-y:auto;border-right:1px solid var(--line);padding:20px 28px 0;position:relative}
-  #ex{display:block;overflow-y:auto;padding:24px 6vw 0;position:relative}
-  #lista,#ex,body[data-tela=ex] #lista,body[data-tela=ex] #ex{display:flex;flex-direction:column} #lista>*,#ex>*{flex:none}
-  .voltar{visibility:hidden;width:10px}
-  .barra{position:sticky;margin:auto -28px 0;padding-inline:28px} #ex .barra{margin:auto -6vw 0;padding-inline:6vw} #ex .trilho{margin-inline:-6vw}
-  .palco{gap:7vw} .pilha{height:min(48vh,510px)} .peso{font-size:120px} .peso.g{font-size:96px} .cab h2{font-size:30px}
-  dialog{margin:auto;border-radius:8px}
+  body,body[data-tela=ex]{display:grid;grid-template-columns:minmax(400px,1fr) 2fr;height:100dvh;overflow:hidden}
+  #lista,body[data-tela=ex] #lista{display:flex;flex-direction:column;overflow-y:auto;scrollbar-width:none;padding:24px 28px 0;position:relative}
+  #ex,body[data-tela=ex] #ex{display:flex;flex-direction:column;overflow-y:auto;scrollbar-width:none;padding:28px 6vw 0;position:relative}
+  #lista>*,#ex>*{flex:none}
+  .mundo{height:auto;flex:1 0 480px;--t:min(15vw,26dvh,260px)}
+  .voltar{display:none}
+  .barra{position:sticky;margin:auto -28px 0;padding-inline:28px} #ex .barra{margin:auto -6vw 0;padding-inline:6vw}
+  .palco{gap:7vw} .pilha{height:min(46vh,500px)} .peso{font-size:190px} .peso.g{font-size:150px} .peso.gg{font-size:120px} .cab h2{font-size:38px}
+  .barra::before{display:none} .cab h2.g{font-size:32px} dialog{margin:auto;border-radius:32px} .borda{border-radius:0}
 }
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body data-tela="lista">
+<canvas id="ceu" aria-hidden="true"></canvas>
 <main id="lista"></main>
-<section id="ex" aria-label="Exercício"></section>
+<section id="ex" aria-label="Exercise"></section>
 <dialog id="gaveta"></dialog>
 <div id="aviso" role="status" hidden></div>
 <script>
@@ -151,69 +202,92 @@ dialog::backdrop{background:rgb(0 0 0/.5)}
 const GRUPOS=['Costas','Peito','Pernas','Ombros','Braços','Abdômen'];
 // Cada tipo diz O QUE o número conta. Sem isso, 20 pode ser um halter ou os dois.
 const TIPOS={
-  maquina:{nome:'Máquina, em kg',conta:'na pilha',un:'kg',passo:5,max:200},
-  placa:{nome:'Máquina, só número',conta:'número na placa',un:'',passo:1,max:40},
-  halter:{nome:'Halter',conta:'em cada mão',un:'kg',passo:2,max:80},
-  barra:{nome:'Barra ou anilhas',conta:'total, com a barra',un:'kg',passo:2.5,max:300},
-  corpo:{nome:'Peso do corpo',conta:'a mais, no cinto',un:'kg',passo:2.5,max:80}};
+  maquina:{nome:'Machine, in kg',conta:'on the stack',un:'kg',passo:5,max:200},
+  placa:{nome:'Machine, numbers only',conta:'plate number',un:'',passo:1,max:40},
+  halter:{nome:'Dumbbell',conta:'in each hand',un:'kg',passo:2,max:80},
+  barra:{nome:'Barbell or plates',conta:'bar included',un:'kg',passo:2.5,max:300},
+  corpo:{nome:'Bodyweight',conta:'on the belt',un:'kg',passo:2.5,max:80}};
+// name, body part, load type, how it moves, status, Portuguese name (search only: it is what people call it at the gym).
+// 'v': seen in a photo of the gym, starts on the list. 'p': to confirm there. No mark: search only.
 const CATALOGO=[
-['Puxada na frente','Costas','maquina','Sentado, puxa a barra de cima até o peito'],
-['Remada baixa','Costas','maquina','Sentado, pés apoiados, puxa o cabo até a barriga'],
-['Remada na máquina','Costas','maquina','Peito encostado no apoio, puxa as alças para trás'],
-['Remada unilateral','Costas','halter','Um joelho no banco, puxa o halter ao lado do corpo'],
-['Remada curvada','Costas','barra','Em pé, tronco inclinado, puxa a barra até a barriga'],
-['Pulldown com braços retos','Costas','maquina','Em pé, desce a barra do cabo até a coxa sem dobrar o braço'],
-['Barra fixa','Costas','corpo','Pendurado, sobe até o queixo passar da barra'],
-['Lombar no banco','Costas','corpo','Quadril apoiado, desce e sobe o tronco'],
-['Supino na máquina','Peito','maquina','Sentado, empurra as alças para a frente'],
-['Supino reto','Peito','barra','Deitado no banco, empurra a barra para cima'],
-['Supino inclinado','Peito','halter','Banco inclinado, empurra os halteres para cima'],
-['Voador','Peito','maquina','Sentado, fecha os braços na frente do peito'],
-['Crucifixo na polia','Peito','maquina','Em pé entre dois cabos, junta as mãos na frente'],
-['Flexão','Peito','corpo','Mãos no chão, desce e empurra o corpo'],
-['Leg press','Pernas','barra','Deitado ou sentado, empurra a plataforma com os pés'],
-['Cadeira extensora','Pernas','maquina','Sentado, estica as pernas para a frente'],
-['Mesa flexora','Pernas','maquina','De bruços, puxa o rolo com o calcanhar'],
-['Cadeira flexora','Pernas','maquina','Sentado, puxa o rolo para baixo com a perna'],
-['Cadeira adutora','Pernas','maquina','Sentado, fecha as pernas'],
-['Cadeira abdutora','Pernas','maquina','Sentado, abre as pernas'],
-['Agachamento livre','Pernas','barra','Em pé, barra nas costas, agacha e sobe'],
-['Agachamento no Smith','Pernas','barra','Agacha com a barra presa no trilho'],
-['Agachamento hack','Pernas','barra','Costas no apoio inclinado, agacha com o peso nos ombros'],
-['Stiff','Pernas','barra','Em pé, desce a barra rente à perna com o joelho quase reto'],
-['Afundo','Pernas','halter','Um passo à frente, desce o joelho de trás'],
-['Elevação pélvica','Pernas','barra','Costas no banco, sobe o quadril com a barra em cima'],
-['Panturrilha','Pernas','maquina','Sobe na ponta dos pés'],
-['Desenvolvimento na máquina','Ombros','maquina','Sentado, empurra as alças para cima da cabeça'],
-['Desenvolvimento com halter','Ombros','halter','Sentado, empurra os halteres para cima'],
-['Elevação lateral','Ombros','halter','Em pé, abre os braços para os lados até o ombro'],
-['Elevação frontal','Ombros','halter','Em pé, sobe o braço para a frente até o ombro'],
-['Voador inverso','Ombros','maquina','De frente para o encosto, abre os braços para trás'],
-['Face pull','Ombros','maquina','Puxa a corda do cabo em direção ao rosto'],
-['Encolhimento','Ombros','halter','Em pé, sobe os ombros em direção à orelha'],
-['Rosca direta','Braços','barra','Em pé, dobra o braço subindo a barra'],
-['Rosca alternada','Braços','halter','Em pé, sobe um halter de cada vez'],
-['Rosca martelo','Braços','halter','Igual à rosca, com a palma virada para dentro'],
-['Rosca Scott','Braços','maquina','Braço apoiado no banco inclinado, sobe o peso'],
-['Tríceps na polia','Braços','maquina','Em pé, empurra a barra ou a corda do cabo para baixo'],
-['Tríceps francês','Braços','halter','Halter atrás da cabeça, estica o braço para cima'],
-['Tríceps testa','Braços','barra','Deitado, desce a barra até a testa e estica'],
-['Mergulho','Braços','corpo','Apoiado nas barras paralelas, desce e sobe'],
-['Abdominal na máquina','Abdômen','maquina','Sentado, fecha o tronco para a frente'],
-['Abdominal no chão','Abdômen','corpo','Deitado, sobe o tronco'],
-['Elevação de pernas','Abdômen','corpo','Pendurado ou deitado, sobe as pernas'],
-['Abdominal na polia','Abdômen','maquina','De joelhos, puxa a corda do cabo para baixo']];
+['Lat pulldown','Costas','maquina','Seated, pull the bar down to your upper chest','v','Puxada frontal na máquina'],
+['Straight-arm cable pulldown','Costas','maquina','Standing, push the bar down to your thighs, arms straight','v','Pulldown na polia'],
+['One-arm dumbbell row','Costas','halter','One knee on the bench, pull the dumbbell to your side','v','Remada unilateral serrote'],
+['Pull-up','Costas','corpo','Hang, then pull until your chin clears the bar','v','Barra fixa'],
+['Seated cable row','Costas','maquina','Seated, feet braced, pull the cable to your belly','p','Remada baixa na polia'],
+['Seated machine row','Costas','maquina','Chest on the pad, pull the handles back','p','Remada sentada na máquina'],
+['Chest-supported T-bar row','Costas','barra','Face down on the pad, pull the bar to your chest','p','Remada cavalinho com apoio'],
+['Bent-over barbell row','Costas','barra','Standing, torso leaning forward, pull the bar to your belly','','Remada curvada com barra'],
+['Back extension','Costas','corpo','Hips on the pad, lower and raise your torso','','Extensão lombar'],
+['Smith machine bench press','Peito','barra','Lying down, press the bar that runs on rails','v','Supino reto no Smith'],
+['Incline dumbbell press','Peito','halter','Incline bench, press the dumbbells up','v','Supino inclinado com halteres'],
+['Cable fly','Peito','maquina','Standing between two cables, bring your hands together','v','Crucifixo na polia crossover'],
+['Machine chest press','Peito','maquina','Seated, push the handles forward','p','Supino reto na máquina'],
+['Incline machine press','Peito','maquina','Seated, push the handles up and forward','p','Supino inclinado na máquina'],
+['Pec deck','Peito','maquina','Seated, close your arms in front of your chest','p','Voador na máquina peck deck'],
+['Barbell bench press','Peito','barra','Lying down, press a free bar up','','Supino reto com barra'],
+['Push-up','Peito','corpo','Hands on the floor, lower and push your body up','','Flexão de braços'],
+['45-degree leg press','Pernas','barra','Leaning back, push the angled platform with your feet','v','Leg press 45 graus'],
+['Smith machine squat','Pernas','barra','Squat with the bar that runs on rails','v','Agachamento no Smith'],
+['Barbell back squat','Pernas','barra','Bar on your back, squat and stand up','v','Agachamento livre com barra'],
+['Hip adduction machine','Pernas','maquina','Seated, close your legs','v','Cadeira adutora'],
+['Hip abduction machine','Pernas','maquina','Seated, open your legs','v','Cadeira abdutora'],
+['Leg extension','Pernas','maquina','Seated, straighten your legs','p','Cadeira extensora'],
+['Lying leg curl','Pernas','maquina','Face down, pull the roller with your heels','p','Mesa flexora'],
+['Seated leg curl','Pernas','maquina','Seated, pull the roller down with your legs','p','Cadeira flexora'],
+['Hack squat','Pernas','barra','Back on the angled pad, squat with the load on your shoulders','p','Agachamento hack'],
+['Seated calf raise','Pernas','barra','Toes on the step, raise and lower your heels','p','Panturrilha sentado'],
+['Romanian deadlift','Pernas','barra','Lower the bar along your legs, knees almost straight','','Levantamento stiff com barra'],
+['Dumbbell lunge','Pernas','halter','One step forward, lower your back knee','','Afundo com halteres'],
+['Barbell hip thrust','Pernas','barra','Back on the bench, raise your hips with the bar on top','','Elevação pélvica com barra'],
+['Dumbbell shoulder press','Ombros','halter','Seated, press the dumbbells overhead','v','Desenvolvimento com halteres'],
+['Dumbbell lateral raise','Ombros','halter','Standing, raise your arms to the sides up to shoulder height','v','Elevação lateral com halteres'],
+['Cable lateral raise','Ombros','maquina','Standing, raise the cable to the side up to shoulder height','v','Elevação lateral na polia'],
+['Cable face pull','Ombros','maquina','Pull the rope toward your face','v','Face pull na polia'],
+['Machine shoulder press','Ombros','maquina','Seated, push the handles overhead','p','Desenvolvimento na máquina'],
+['Reverse pec deck','Ombros','maquina','Facing the pad, open your arms back','p','Voador inverso na máquina'],
+['Dumbbell front raise','Ombros','halter','Standing, raise your arms forward up to shoulder height','','Elevação frontal com halteres'],
+['Dumbbell shrug','Ombros','halter','Standing, raise your shoulders toward your ears','','Encolhimento com halteres'],
+['Barbell preacher curl','Braços','barra','Arms on the angled pad, curl the bar up','p','Rosca Scott com barra'],
+['Barbell curl','Braços','barra','Standing, bend your elbows to curl the bar up','p','Rosca direta com barra'],
+['Alternating dumbbell curl','Braços','halter','Standing, curl one dumbbell at a time','p','Rosca alternada com halteres'],
+['Hammer curl','Braços','halter','Same as a curl, palms facing each other','p','Rosca martelo com halteres'],
+['Cable triceps pushdown','Braços','maquina','Standing, push the bar or rope down','p','Tríceps na polia corda'],
+['Lying triceps extension','Braços','barra','Lying down, lower the bar to your forehead and extend','p','Tríceps testa com barra'],
+['Overhead triceps extension','Braços','halter','Dumbbell behind your head, straighten your arms up','p','Tríceps francês com halter'],
+['Parallel bar dip','Braços','corpo','Supported on the bars, lower and push up','p','Mergulho nas paralelas'],
+['Machine crunch','Abdômen','maquina','Seated, curl your torso forward','','Abdominal na máquina'],
+['Cable crunch','Abdômen','maquina','Kneeling, pull the rope down with your abs','','Abdominal na polia'],
+['Floor crunch','Abdômen','corpo','Lying down, curl your torso up','','Abdominal no chão'],
+['Leg raise','Abdômen','corpo','Hanging or lying down, raise your legs','','Elevação de pernas']];
+// Os nomes internos (chaves) ficam em português: cópias antigas dos pesos dependem deles. nome: o que aparece.
+const PARTES={
+  Costas:{nome:'Back',img:'back',c:'#3DFF8A',d:'#00C2A0'},
+  Peito:{nome:'Chest',img:'chest',c:'#FF6A9A',d:'#FF8A2A'},
+  Pernas:{nome:'Legs',img:'legs',c:'#FFC42A',d:'#FF7A1C'},
+  Ombros:{nome:'Shoulders',img:'shoulders',c:'#3DF0FF',d:'#2A9CFF'},
+  'Braços':{nome:'Arms',img:'arms',c:'#FF86E4',d:'#B45CFF'},
+  'Abdômen':{nome:'Core',img:'core',c:'#D2FF3C',d:'#4ADB6A'}};
+const cor=g=>`--c:${PARTES[g].c};--d:${PARTES[g].d}`;
+// Nomes que a versão em português gravou, pela posição no catálogo.
+const ANTES={'Pulldown com braços retos na polia':1,'Remada unilateral com halter':2,'Extensão lombar no banco':8,'Crucifixo na polia':11,'Voador na máquina':14,'Tríceps na polia':42};
 
 const doisDig=n=>String(n).padStart(2,'0');
 const diaDe=t=>{const d=new Date(t);return d.getFullYear()+'-'+doisDig(d.getMonth()+1)+'-'+doisDig(d.getDate())};
-const num=n=>String(n).replace('.',',');
+const num=n=>String(n);
 const relogio=s=>Math.floor(s/60)+':'+doisDig(s%60);
 const semAcento=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+// Nome em português, digitado ou de uma versão antiga, vira o do catálogo. O que ele inventou fica como está.
+function emIngles(n){
+  const k=semAcento(n.trim()),c=CATALOGO[ANTES[n]]||CATALOGO.find(c=>semAcento(c[5])===k||semAcento(c[0])===k);if(c)return c[0];
+  const m=/^(.+), aparelho (\d+)$/.exec(n);return m&&PARTES[m[1]]?`${PARTES[m[1]].nome} machine ${m[2]}`:n;
+}
+function traduzir(d){for(const e of d.exercicios)e.nome=emIngles(e.nome);d.naoTem=(d.naoTem||[]).map(emIngles);return d}
 function haDias(t,agora){
   const n=Math.round((new Date(diaDe(agora)+'T12:00')-new Date(diaDe(t)+'T12:00'))/864e5);
-  return n<=0?'hoje':n===1?'ontem':'há '+n+' dias';
+  return n<=0?'today':n===1?'yesterday':n+' days ago';
 }
-function comPeso(ex,p){const t=TIPOS[ex.tipo];return ex.tipo==='placa'?'placa '+p:ex.tipo==='corpo'&&!p?'corpo':num(p)+' '+t.un}
+function comPeso(ex,p){const t=TIPOS[ex.tipo];return ex.tipo==='placa'?'plate '+p:ex.tipo==='corpo'&&!p?'bodyweight':num(p)+' '+t.un}
 function valores(ex){ // múltiplos do passo, mais o peso atual se ele cair fora
   const v=new Set([ex.peso]),min=ex.tipo==='corpo'?0:ex.passo;
   for(let i=0,p=min;p<=TIPOS[ex.tipo].max;i++,p=min+i*ex.passo)v.add(p);
@@ -249,22 +323,167 @@ function copiaValida(c){
 const banco=new Promise((ok,erro)=>{const r=indexedDB.open('academia',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>ok(r.result);r.onerror=()=>erro(r.error)});
 const ler=async k=>{const b=await banco;return new Promise((ok,erro)=>{const r=b.transaction('kv').objectStore('kv').get(k);r.onsuccess=()=>ok(r.result);r.onerror=()=>erro(r.error)})};
 const gravar=async pares=>{const b=await banco;return new Promise((ok,erro)=>{const t=b.transaction('kv','readwrite');for(const [k,v] of pares)t.objectStore('kv').put(v,k);t.oncomplete=ok;t.onerror=t.onabort=()=>erro(t.error)})};
-let D={exercicios:[],series:[],descanso:null,copiaEm:0},fotos={};
-const salvar=()=>gravar([['dados',structuredClone(D)]]).catch(()=>avisar('Não consegui guardar. O celular pode estar sem espaço.'));
+let D={exercicios:[],series:[],descanso:null,copiaEm:0,naoTem:[],base:0},fotos={};
+const salvar=()=>gravar([['dados',structuredClone(D)]]).catch(()=>avisar("Couldn't save. Your phone may be out of space."));
+
+/* ---------- céu ---------- */
+// Preto de verdade, e a luz vem do horizonte: hor junto ao morro, meio acima dele, neon na aurora. au: força da aurora, m: qual serra.
+const CEUS={
+  Costas:{hor:'#b8ff6a',meio:'#008a5a',neon:'#19ff7a',au:1,m:0},
+  Peito:{hor:'#ff9a3c',meio:'#b01063',neon:'#ff3d9a',au:.5,m:1.4},
+  Pernas:{hor:'#ffd04a',meio:'#c22a08',neon:'#ff7a1c',au:.25,m:2.7},
+  Ombros:{hor:'#8ffcff',meio:'#0560a8',neon:'#22e4ff',au:.8,m:4.1},
+  'Braços':{hor:'#ff9ad0',meio:'#6a12b0',neon:'#e04cff',au:.7,m:5.6},
+  'Abdômen':{hor:'#f4ff6a',meio:'#2a8a1c',neon:'#b4ff2a',au:.7,m:7}};
+const Ceu=(()=>{
+  const c=document.getElementById('ceu'),gl=c.getContext('webgl',{alpha:false,antialias:false,powerPreference:'low-power'});
+  const quieto=matchMedia('(prefers-reduced-motion:reduce)'),nomes=Object.keys(CEUS);
+  const rgb=h=>[1,3,5].map(i=>(parseInt(h.slice(i,i+2),16)/255)**1.6);
+  const alvo=n=>{const p=CEUS[n];return [...rgb(p.hor),...rgb(p.meio),...rgb(p.neon),p.au,p.m]};
+  let v=alvo('Costas'),meta=v,grupo=null,i=0,troca=0,sol=.17,solMeta=.17,puxa=0,puxaMeta=0,dedo=[.5,.6,0],dedoMeta=[.5,.6,0],onda=9,escala=Math.min(devicePixelRatio||1,1.6),lento=0,ant=0,u={};
+  const vazio={ir(){},sol(){},onda(){},puxar(){}};
+  if(!gl)return vazio; // sem placa de vídeo fica o degradê do CSS
+  const VS='attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}';
+  const FS=`precision highp float;
+uniform vec2 r;uniform float t,s,o,au,m,l;uniform vec3 h,q,n,d;uniform vec4 V[16];uniform float K[16];
+float hs(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
+float no(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hs(i),hs(i+vec2(1,0)),f.x),mix(hs(i+vec2(0,1)),hs(i+vec2(1,1)),f.x),f.y);}
+float fb(vec2 p){float a=.5,x=0.;for(int i=0;i<4;i++){x+=a*no(p);p=p*2.03+7.1;a*=.5;}return x;}
+float serra(float x,float e){float a=.5,y=0.,f=1.;for(int i=0;i<5;i++){y+=a*(1.-abs(2.*no(vec2(x*f+e*3.1,e))-1.));f*=2.1;a*=.48;}return y;}
+void main(){
+  vec2 uv=gl_FragCoord.xy/r;float ar=r.x/r.y,vd=0.,bd=0.,lz=0.;
+  // vidro líquido: dentro de cada botão a borda curva puxa a paisagem, como uma lente. O Safari não faz isso por CSS.
+  for(int i=0;i<16;i++){vec4 b=V[i];if(b.z<=0.)break;vec2 e=vec2(uv.x*ar,uv.y)-b.xy,a=abs(e)-b.zw+K[i];
+    float D=length(max(a,0.))+min(max(a.x,a.y),0.)-K[i];if(D<0.){float w=min(.026,min(b.z,b.w)*.8),g=pow(clamp(1.+D/w,0.,1.),2.2);
+      vec2 N=a.x>0.&&a.y>0.?normalize(a):a.x>a.y?vec2(1,0):vec2(0,1);N*=sign(e);
+      uv-=vec2(N.x/ar,N.y)*g*.075;vd=1.;bd=g;lz=dot(N,normalize(vec2(-.5,.86)));break;}}
+  float H=.27,x=uv.x*max(ar,.72)*2.,y=uv.y,px=1.5/r.y;
+  bool ag=y<H;float f=H-y;
+  if(ag){x+=(no(vec2(x*7.,1./(f+.03)*2.2-t*.9))-.5)*(.02+f*.3);y=H+f*2.6;px*=2.6;}
+  float k=(y-H)/(1.-H);
+  vec3 c=h*exp(-k*17.)*.95+q*exp(-k*6.6)*.8;
+  // cortinas da aurora: base nítida, raios verticais que correm, some para cima
+  for(int j=0;j<3;j++){float fj=float(j),w=fb(vec2(x*1.1+fj*3.7-t*.045,t*.05+fj)),b=.13+fj*.17+w*.42+.035*sin(x*4.+t*.35+fj*2.);
+    float e=k-b,ray=no(vec2(x*34.+w*22.+fj*9.,t*.5+fj*3.))*.6+no(vec2(x*90.+w*40.,t*.8))*.4;
+    float br=e>0.?exp(-e*(5.+9.*(1.-ray))):exp(e*95.);
+    float vis=smoothstep(.4,.78,no(vec2(x*1.3+fj*5.-t*.08,t*.07+fj*2.)));
+    c+=mix(n,h,.35*exp(-max(e,0.)*22.))*br*(.25+1.05*ray)*vis*au*(1.-fj*.28);}
+  // estrelas
+  {vec2 e=gl_FragCoord.xy/(r.y/150.),g=floor(e);float a=hs(g);vec2 pt=vec2(hs(g+3.1),hs(g+7.7))*.7+.15;
+   if(!ag&&a>.93)c+=smoothstep(.13+.1*step(.988,a),.0,length(fract(e)-pt))*smoothstep(.1,.5,k)*(.45+.55*sin(t*(1.+a)+a*300.))*vec3(.9,.95,1.)*(.5+step(.988,a));}
+  // sol: disco nítido
+  vec2 sp=vec2(.5,H+(1.-H)*(s*.86-.06)),dv=vec2((uv.x-sp.x)*ar,y-sp.y);float ds=length(dv);
+  c+=h*exp(-ds*12.)*.7+q*exp(-ds*5.)*.25;c=mix(c,mix(h,vec3(1),.12+.5*smoothstep(-.05,.05,dv.y))*2.6,smoothstep(.046+px,.046-px,ds));
+  // duas serras: silhueta preta com fio de luz na crista
+  float r1=.02+.2*pow(serra(x*.95,m),2.1),r2=.005+.075*serra(x*2.2+4.,m+2.3);
+  float a1=smoothstep(px,-px,y-H-r1),a2=smoothstep(px,-px,y-H-r2);
+  float face=no(vec2(x*16.+y*60.,y*70.+m));
+  c=mix(c,mix(q*.1,h*.16,face*smoothstep(.0,r1,y-H)),a1);c+=mix(h,n,.5)*exp(-abs(y-H-r1)/px*.55)*.5*step(.5,a1+.5);
+  c=mix(c,q*.025,a2);
+  if(ag){float br=.8*exp(-f*3.2);c*=br;c+=h*smoothstep(.8,1.,no(vec2(x*9.+t*.25,1./(f+.02)*3.-t*1.6)))*exp(-f*13.)*.22;c+=h*exp(-f*240.)*.35;}
+  // luz que segue o dedo e luz que sobe com o botão
+  vec2 dt=vec2((uv.x-d.x)*ar,uv.y-d.y);float od=length(dt);
+  c+=mix(n,vec3(1),.2)*(exp(-pow((od-.085)*42.,2.))*.5+exp(-od*17.)*.35)*d.z;
+  c+=mix(n,h,.4)*l*exp(-uv.y*(7.-4.6*l))*(.75+.2*sin(uv.x*9.+t*3.));
+  float ra=length(vec2((uv.x-.5)*ar,uv.y-.08));c+=mix(n,h,.5)*exp(-pow((ra-o*1.25)*17.,2.))*max(0.,1.-o*.75)*1.2;
+  c=mix(c,vec3(dot(c,vec3(.3,.6,.1))),.14);
+  if(vd>.5)c=c*(.42+.6*bd)/(1.+c*(1.9-1.5*bd))+mix(h,vec3(1),.5)*bd*bd*(.07+.3*abs(lz));
+  c=1.-exp(-c*1.45);c=pow(c,vec3(.78));c=max(c-.012,0.);
+  gl_FragColor=vec4(c+(hs(gl_FragCoord.xy)-.5)/255.,1.);}`;
+  function montar(){
+    const p=gl.createProgram();
+    for(const [k,f] of [[gl.VERTEX_SHADER,VS],[gl.FRAGMENT_SHADER,FS]]){const x=gl.createShader(k);gl.shaderSource(x,f);gl.compileShader(x);gl.attachShader(p,x)}
+    gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))return false;
+    gl.useProgram(p);gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
+    const a=gl.getAttribLocation(p,'a');gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,2,gl.FLOAT,false,0,0);
+    for(const k of ['r','t','s','o','au','m','l','h','q','n','d','V','K'])u[k]=gl.getUniformLocation(p,k);return true;
+  }
+  if(!montar())return vazio;
+  const medir=()=>{c.width=Math.max(2,Math.round(innerWidth*escala));c.height=Math.max(2,Math.round(innerHeight*escala));gl.viewport(0,0,c.width,c.height)};
+  c.addEventListener('webglcontextlost',e=>e.preventDefault());c.addEventListener('webglcontextrestored',()=>{montar();medir()});
+  addEventListener('resize',()=>{medir();if(quieto.matches)pintar(0)});medir();
+  // tudo que é de vidro na tela; o céu precisa saber onde está para entortar ali
+  const VIDRO='.item,.falta,.ic,.partes,.mm button,.sr:not(.agora) b,.reps,.desc,.volta,.hist,.sobe-peso,.dupla .bt',cx=new Float32Array(64),cr=new Float32Array(16);
+  function lentes(){
+    cx.fill(0);let i=0;const A=innerHeight,tela=document.getElementById(document.body.dataset.tela==='ex'?'ex':'lista'),L=innerWidth>=900?document.body:tela;
+    if(L&&!document.getElementById('gaveta').open)for(const e of L.querySelectorAll(VIDRO)){
+      const b=e.getBoundingClientRect();if(!b.width||b.bottom<0||b.top>A)continue;
+      cx.set([(b.x+b.width/2)/A,1-(b.y+b.height/2)/A,b.width/2/A,b.height/2/A],i*4);cr[i]=Math.min(b.width/2,b.height/2,e.raio??=(b=>b.endsWith('%')?999:parseFloat(b)||0)(getComputedStyle(e).borderTopLeftRadius))/A;if(++i>15)break;
+    }
+    gl.uniform4fv(u.V,cx);gl.uniform1fv(u.K,cr);
+  }
+  function pintar(ms){
+    lentes();
+    gl.uniform2f(u.r,c.width,c.height);gl.uniform1f(u.t,quieto.matches?20:ms/1000%3600);gl.uniform1f(u.s,sol);gl.uniform1f(u.o,onda);gl.uniform1f(u.l,puxa);gl.uniform1f(u.au,v[9]);gl.uniform1f(u.m,v[10]);
+    ['h','q','n'].forEach((k,j)=>gl.uniform3f(u[k],v[j*3],v[j*3+1],v[j*3+2]));gl.uniform3f(u.d,...dedo);
+    gl.drawArrays(gl.TRIANGLES,0,3);
+  }
+  function quadro(ms){
+    requestAnimationFrame(quadro);
+    if(document.hidden||quieto.matches||ms-ant<30)return; // 30 quadros por segundo bastam para um céu
+    const dt=Math.min(.1,(ms-ant)/1000);
+    if(ms-ant>48&&ms-ant<400){if(++lento>20&&escala>.5){escala*=.8;lento=0;medir()}}else lento=Math.max(0,lento-1); // celular cansado: menos pontos
+    ant=ms;
+    if(!grupo&&ms>troca){if(troca){i=(i+1)%nomes.length;meta=alvo(nomes[i])}troca=ms+9000}
+    const p=x=>1-Math.exp(-dt*x),f=p(grupo?2.8:.7),f2=p(9);
+    v=v.map((x,j)=>x+(meta[j]-x)*f);sol+=(solMeta-sol)*p(3);puxa+=(puxaMeta-puxa)*p(16);dedo=dedo.map((x,j)=>x+(dedoMeta[j]-x)*f2);onda+=dt*.95;
+    pintar(ms);
+  }
+  const toque=(e,z)=>{dedoMeta=[e.clientX/innerWidth,1-e.clientY/innerHeight,z];if(z&&dedo[2]<.05){dedo[0]=dedoMeta[0];dedo[1]=dedoMeta[1]}};
+  addEventListener('pointerdown',e=>toque(e,1),{passive:true});addEventListener('pointermove',e=>toque(e,e.pointerType==='mouse'?.6:1),{passive:true});
+  for(const k of ['pointerup','pointercancel'])addEventListener(k,e=>{if(e.pointerType!=='mouse')dedoMeta[2]=0},{passive:true});
+  requestAnimationFrame(quadro);
+  const jaPronto=()=>{if(quieto.matches){v=meta;sol=solMeta;puxa=puxaMeta;pintar(0)}};jaPronto();
+  return {ir(g){if(g===grupo)return;grupo=g;if(g){i=nomes.indexOf(g);meta=alvo(g)}else troca=performance.now()+6000;jaPronto()},
+    sol(x){solMeta=Math.max(0,Math.min(1,x));jaPronto()},onda(){onda=0},puxar(x){puxaMeta=x;jaPronto()}};
+})();
+/* As esculturas viram para o dedo; sem dedo, balançam sozinhas. São 13 quadros por peça.
+   Em canvas, porque como fundo de CSS o navegador às vezes baixava a tira larga e não mostrava. */
+const Giro=(()=>{
+  const N=13,T=288,tiras={};let x=.5,px=.5,mao=0;
+  for(const [g,p] of Object.entries(PARTES)){const i=new Image();i.onload=()=>{tiras[g]=i;pintar()};i.src=`esculturas/${p.img}.webp`}
+  const pintar=()=>document.querySelectorAll('.esc').forEach((c,i)=>{
+    const q=Math.max(0,Math.min(N-1,Math.round((x+.05*Math.sin(i*2.1))*(N-1)))),t=tiras[c.dataset.g];if(!t||c.q===q)return;
+    c.q=q;const k=c.getContext('2d');k.clearRect(0,0,T,T);k.drawImage(t,q*T,0,T,T,0,0,T,T);
+  });
+  for(const n of ['pointermove','pointerdown'])addEventListener(n,e=>{px=e.clientX/innerWidth;mao=performance.now()},{passive:true});
+  setInterval(()=>{
+    if(document.hidden||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+    const t=performance.now();x+=((t-mao<1500?px:.5+.42*Math.sin(t/1900))-x)*.16;pintar();
+  },50);
+  return {pintar};
+})();
 
 /* ---------- tela ---------- */
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-const I={
-  mais:'<path d="M12 5v14M5 12h14"/>',menos:'<path d="M5 12h14"/>',volta:'<path d="M15 5l-7 7 7 7"/>',
-  ajuste:'<path d="M4 8h9M19 8h1M4 16h1M11 16h9"/><circle cx="16" cy="8" r="2.6"/><circle cx="8" cy="16" r="2.6"/>',
-  camera:'<path d="M4 8h3.5L9 5.5h6L16.5 8H20v11H4z"/><circle cx="12" cy="13" r="3.4"/>',
-  pilha:'<path d="M5 5h14v3.6H5zM5 10.2h14v3.6H5zM5 15.4h14V19H5z"/><circle cx="19" cy="12" r="1.6"/>',
-  copia:'<path d="M12 4v10M8 10.5l4 4 4-4M5 19h14"/>',fecha:'<path d="M6 6l12 12M18 6L6 18"/>'};
+// Só os controles são desenho de linha: aparelho e parte do corpo são esculturas (esculturas/).
+const I={"sobe":"<path fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"3.2\" d=\"M12 19V5.5M6 11l6-6 6 6\"/>",
+  "mais": "<path fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"3\" d=\"M12 5v14M5 12h14\"/>",
+  "menos": "<path fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"3\" d=\"M5 12h14\"/>",
+  "volta": "<path fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"3\" d=\"M14.5 5l-7 7 7 7\"/>",
+  "fecha": "<path fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"3\" d=\"M6.5 6.5l11 11M17.5 6.5l-11 11\"/>",
+  "certo": "<path fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"3.2\" d=\"M5 12.5l4.7 4.7L19 7.5\"/>",
+  "ajuste": "<path fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2.6\" d=\"M4 8h16M4 16h16\"/><circle cx=\"15.5\" cy=\"8\" r=\"3.6\"/><circle cx=\"8.5\" cy=\"16\" r=\"3.6\"/>",
+  "camera": "<path fill-rule=\"evenodd\" d=\"M9.2 4h5.6a2 2 0 011.7 1l.8 1.4h1.7A3 3 0 0122 9.4V17a3 3 0 01-3 3H5a3 3 0 01-3-3V9.4a3 3 0 013-3h1.7L7.5 5a2 2 0 011.7-1zM12 8.7a4 4 0 100 8 4 4 0 000-8z\"/>",
+  "copia": "<path fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"3\" d=\"M12 4v9.5M7.5 9.8L12 14l4.5-4.2M5 20h14\"/>"};
 const ic=(n,t=24)=>`<svg width="${t}" height="${t}" viewBox="0 0 24 24" aria-hidden="true">${I[n]}</svg>`;
-const foto=id=>fotos[id]?`<img class="foto" alt="" src="${fotos[id]}">`:`<span class="foto">${ic('pilha')}</span>`;
+const PECA={maquina:0,placa:0,halter:1,barra:2,corpo:3};
+const foto=e=>fotos[e.id]?`<span class="ap"><img alt="" src="${fotos[e.id]}"></span>`:`<span class="ap" style="background-position:${PECA[e.tipo]/3*100}% ${GRUPOS.indexOf(e.grupo)*20}%"></span>`;
+const escultura=(g,vt)=>`<canvas class="esc" width="288" height="288" data-g="${g}"${vt?` style="view-transition-name:p-${PARTES[g].img}"`:''}></canvas>`;
+const vestir=(el,g)=>{for(const k of ['c','d'])g?el.style.setProperty('--'+k,PARTES[g][k]):el.style.removeProperty('--'+k)};
+const calmo=matchMedia('(prefers-reduced-motion:reduce)');
+const conhecido=n=>D.exercicios.some(e=>e.nome===n)||D.naoTem.includes(n);
+const aConfirmar=()=>CATALOGO.filter(c=>c[4]==='p'&&!conhecido(c[0])&&(filtro==='Todos'||c[1]===filtro));
+let serieId=0;
+function criar(nome,grupo,tipo){
+  nome=emIngles(nome);
+  const t=TIPOS[tipo],e={id:'e'+Date.now().toString(36)+(serieId++).toString(36),nome,grupo,tipo,passo:t.passo,peso:tipo==='corpo'?0:t.passo,series:3,min:8,max:12,descanso:90};
+  if(tipo!=='corpo')e.semPeso=true; // até ele escolher, a tela não inventa um número
+  D.exercicios.push(e);return e;
+}
 const larga=matchMedia('(min-width:900px)');
-let filtro='Todos',atual=null,reps=0;
+let filtro='Todos',atual=null,reps=0,listaY=0;
 const achar=id=>D.exercicios.find(e=>e.id===id);
 const ativos=()=>D.exercicios.filter(e=>!e.arquivado);
 const falta=()=>D.descanso?Math.ceil((D.descanso.ate-Date.now())/1000):0;
@@ -273,79 +492,93 @@ function avisar(txt,desfazer){
   const a=$('#aviso');clearTimeout(avisar.t);
   // a gaveta cobre a página inteira; o aviso precisa morar dentro dela para ser visto
   ($('#gaveta').open?$('#gaveta'):document.body).append(a);
-  a.innerHTML=`<span>${esc(txt)}</span>${desfazer?'<button>Desfazer</button>':''}`;a.hidden=false;
+  a.innerHTML=`<span>${esc(txt)}</span>${desfazer?'<button>Undo</button>':''}`;a.hidden=false;
   if(desfazer)a.querySelector('button').onclick=()=>{a.hidden=true;desfazer()};
   avisar.t=setTimeout(()=>a.hidden=true,6000);
 }
 function desenharLista(){
-  const todos=ativos(),agora=Date.now(),grupos=GRUPOS.filter(g=>todos.some(e=>e.grupo===g));
-  if(!grupos.includes(filtro))filtro='Todos';
-  let h=`<div class="topo"><h1>${todos.length?'Quanto pesa cada um':'Academia'}</h1><button class="ic" data-a="copia" aria-label="Cópia e arquivados">${ic('copia')}</button></div>`;
-  if(!todos.length)h+=`<div class="vazio"><h2>Fotografa o primeiro aparelho</h2><p class="mut">O nome pode ficar para depois.</p></div>`;
-  else{
-    if(grupos.length>1)h+=`<div class="grupos">${['Todos',...grupos].map(g=>`<button class="aba" aria-pressed="${g===filtro}" data-a="filtro" data-v="${g}">${g}</button>`).join('')}</div>`;
-    for(const g of grupos)if(filtro==='Todos'||g===filtro){
-      h+=`<h2 class="sec">${g}</h2>`+todos.filter(e=>e.grupo===g).map(e=>{
-        const u=sessoes(e,D.series)[0],hoje=u&&diaDe(u[0].t)===diaDe(agora);
-        const sub=!u?'Ainda não treinou':hoje?`Hoje, ${u.length} de ${e.series} séries`:`${u.map(s=>s.reps).join(', ')} repetições, ${haDias(u[0].t,agora)}`;
-        const sg=sugestao(e,D.series);
-        const p=e.tipo==='placa'?`<small>placa</small> ${e.peso}`:e.tipo==='corpo'&&!e.peso?'<small>corpo</small>':`${num(e.peso)} <small>kg</small>`;
-        return `<button class="item" data-a="abrir" data-v="${e.id}" aria-current="${e.id===atual}">${foto(e.id)}<span><b>${esc(e.nome)}</b><span class="mut p">${sub}</span></span><span class="kg">${p}<i>${sg!==null?'pode subir':e.tipo==='halter'?'cada mão':''}</i></span></button>`}).join('');
-    }
-    const semana=864e5*14;
-    if(D.series.length>20&&agora-D.copiaEm>semana)h+=`<p class="mut p">${D.copiaEm?'Última cópia '+haDias(D.copiaEm,agora):'Nenhuma cópia guardada ainda'}. Se perder o celular, perde os pesos.</p><button class="bt" data-a="exportar">Guardar cópia</button>`;
+  const todos=ativos(),agora=Date.now(),l=$('#lista'),y=l.scrollTop,um=filtro!=='Todos';
+  vestir(l,um?filtro:null);
+  if(!atual)Ceu.sol(um?.1:.12);
+  Ceu.ir(atual?achar(atual)?.grupo||null:um?filtro:null);
+  const ultimo=g=>{const t=Math.max(0,...D.series.filter(s=>achar(s.ex)?.grupo===g).map(s=>s.t));return t?`<small>${haDias(t,agora)}</small>`:''};
+  const parte=(g,x,fim)=>`<button class="parte" style="${cor(g)};${x}" aria-label="${PARTES[g].nome}" ${um?`aria-pressed="${g===filtro}"`:''} data-a="filtro" data-v="${g}">${escultura(g,g!==filtro)}${fim}</button>`;
+  let h=um?`<div class="heroi ${PARTES[filtro].nome.length>7?'longo':''}"><button class="ic" data-a="casa" aria-label="All body parts">${ic('volta')}</button><h1>${PARTES[filtro].nome}</h1>${escultura(filtro,true)}</div><div class="partes">${GRUPOS.map(g=>parte(g,'','')).join('')}</div>`
+    :`<div class="mundo">${GRUPOS.map((g,i)=>parte(g,`--s:${[3.4,4.3,3.9,3.2,4.6,3.7][i]}s`,`<span class="nm">${PARTES[g].nome}${ultimo(g)}</span>`)).join('')}</div>`;
+  for(const g of GRUPOS)if(g===filtro){
+    const es=todos.filter(e=>e.grupo===g);
+    if(!es.length){h+='<p style="margin:20px 4px">Nothing here yet.</p>';continue}
+    h+=`<section style="${cor(g)}">`+es.map((e,i)=>{
+      const u=sessoes(e,D.series)[0],hoje=u&&diaDe(u[0].t)===diaDe(agora);
+      const sub=!u?TIPOS[e.tipo].nome:hoje?`Today, ${u.length} of ${e.series} sets`:`${u.map(s=>s.reps).join(', ')} reps, ${haDias(u[0].t,agora)}`;
+      const sg=sugestao(e,D.series);
+      const p=e.semPeso?'<span class="def">Set weight</span>':e.tipo==='placa'?`<small>plate</small> ${e.peso}`:e.tipo==='corpo'&&!e.peso?'<small>bodyweight</small>':`${num(e.peso)} <small>kg</small>`;
+      return `<button class="item" style="--i:${i}" data-a="abrir" data-v="${e.id}" aria-current="${larga.matches&&e.id===atual}">${foto(e)}<span><b>${esc(e.nome)}</b><span class="mut p">${sub}</span></span><span class="kg">${p}${e.semPeso?'':sg!==null?'<i class="sobe">go heavier</i>':e.tipo==='halter'?'<i>each hand</i>':''}</span></button>`}).join('')+'</section>';
   }
+  const pend=um?aConfirmar().length:0;
+  if(pend)h+=`<button class="falta" data-a="confirmar"><span>Is it at your gym?</span><b>${pend}</b></button>`;
+  if(D.series.length>20&&agora-D.copiaEm>864e5*14)h+=`<p class="mut p">${D.copiaEm?'Last backup '+haDias(D.copiaEm,agora):'No backup yet'}. Lose the phone, lose your weights.</p><button class="bt" data-a="exportar">Save a backup</button>`;
   const f=falta(),ed=D.descanso&&achar(D.descanso.ex);
-  h+=`<div class="barra">${f>0&&ed&&!larga.matches?`<button class="volta" data-a="abrir" data-v="${ed.id}"><span>${esc(ed.nome)}</span><b data-t>${relogio(f)}</b></button>`:''}<button class="bt pri" data-a="novo">Adicionar aparelho</button></div>`;
-  $('#lista').innerHTML=h;
+  h+=`<div class="barra">${f>0&&ed&&!larga.matches?`<button class="volta" style="${cor(ed.grupo)}" data-a="abrir" data-v="${ed.id}"><span>${esc(ed.nome)}</span><b data-t>${relogio(f)}</b></button>`:''}<div class="dupla"><button class="bt pri" data-a="novo">${ic('camera',26)}Add machine</button><button class="ic" data-a="copia" aria-label="Backup and archive">${ic('copia')}</button></div></div>`;
+  l.innerHTML=h;Giro.pintar();l.scrollTop=y;l.classList.toggle('entra',um&&filtro!==desenharLista.antes);desenharLista.antes=filtro;
 }
 function desenharEx(manterReps){
   const e=achar(atual),el=$('#ex');
   if(!e||e.arquivado){atual=null;document.body.dataset.tela='lista';el.innerHTML='';return}
+  vestir(el,e.grupo);vestir(gav,e.grupo);
   const agora=Date.now(),ss=sessoes(e,D.series),hoje=ss[0]&&diaDe(ss[0][0].t)===diaDe(agora)?ss[0]:[];
   const ant=hoje.length?ss.slice(1):ss,t=TIPOS[e.tipo],sg=sugestao(e,D.series);
   if(!manterReps)reps=repsPrevistas(e,D.series,agora);
   const vs=valores(e),n=Math.max(e.series,hoje.length);
-  el.innerHTML=`<div class="cab"><button class="ic voltar" data-a="voltar" aria-label="Voltar">${ic('volta')}</button><h2>${esc(e.nome)}</h2>${fotos[e.id]?`<button data-a="ajustes" aria-label="Ver foto e ajustes">${foto(e.id)}</button>`:''}<button class="ic" data-a="ajustes" aria-label="Ajustes do exercício">${ic('ajuste')}</button></div>
-  <div class="palco"><div class="pilha" aria-hidden="true"><div class="rolo" tabindex="-1">${vs.map(v=>`<div class="pl"><span>${num(v)}</span></div>`).join('')}</div><div class="solto"></div><div class="pino"></div></div>
-  <div><div class="peso" aria-live="polite"></div><div class="mut p">${t.conta}</div><div class="mm"><button data-a="menos" aria-label="Diminuir peso">${ic('menos')}</button><button data-a="mais" aria-label="Aumentar peso">${ic('mais')}</button></div>
-  <div class="p mut">${ant[0]?`${ant[0].map(s=>s.reps).join(', ')} com ${comPeso(e,ant[0][ant[0].length-1].kg)}, ${haDias(ant[0][0].t,agora)}`:`${e.min} a ${e.max} repetições`}</div></div></div>
-  ${sg!==null?`<button class="sobe-peso" data-a="subir" data-v="${sg}"><div>Subir para ${comPeso(e,sg)}<span>Fez ${e.max} ou mais em todas as séries</span></div>${ic('mais')}</button>`:''}
-  <div class="series">${Array.from({length:n},(_,i)=>{const s=hoje[i];return s?`<button class="sr ok" data-a="tirar" data-v="${s.t}" aria-label="Tirar série ${i+1}"><b>${s.reps}</b>${comPeso(e,s.kg)}</button>`:`<div class="sr ${i===hoje.length?'agora':''}"><b>${i+1}ª</b>série</div>`}).join('')}</div>
-  ${ant.length?`<div class="hist"><h3>Antes</h3>${ant.slice(0,8).map(l=>`<div><span class="mut">${haDias(l[0].t,agora)}</span><span>${l.map(s=>s.reps).join(', ')}</span><strong>${comPeso(e,Math.max(...l.map(s=>s.kg)))}</strong></div>`).join('')}</div>`:''}
+  el.innerHTML=`<div class="cab"><button class="ic voltar" data-a="voltar" aria-label="Back">${ic('volta')}</button><h2 class="${e.nome.length>20?'g':''}">${esc(e.nome)}</h2>${foto(e)}<button class="ic" data-a="ajustes" aria-label="Exercise settings">${ic('ajuste')}</button></div>
+  <div class="palco"><div class="pilha" aria-hidden="true"><div class="rolo" tabindex="-1">${vs.map((v,i)=>`<div class="pl" data-a="placa" data-v="${i}"><span>${num(v)}</span></div>`).join('')}</div><div class="pino"></div></div>
+  <div class="lado"><div class="peso" aria-live="polite"></div><div class="mut p">${t.un} ${t.conta}</div><div class="mm"><button data-a="menos" aria-label="Less weight">${ic('menos')}</button><button data-a="mais" aria-label="More weight">${ic('mais')}</button></div>
+  <div class="p mut">${ant[0]?`${ant[0].map(s=>s.reps).join(', ')} at ${comPeso(e,ant[0][ant[0].length-1].kg)}, ${haDias(ant[0][0].t,agora)}`:`${e.min} to ${e.max} reps`}</div></div></div>
+  ${sg!==null?`<button class="sobe-peso" data-a="subir" data-v="${sg}"><div>Go up to ${comPeso(e,sg)}<span>You hit ${e.max}+ reps on every set</span></div>${ic('mais')}</button>`:''}
+  <div class="series">${Array.from({length:n},(_,i)=>{const s=hoje[i];return s?`<button class="sr ok ${Date.now()-s.t<400?'nova':''}" data-a="tirar" data-v="${s.t}" aria-label="Remove set ${i+1}"><b>${s.reps}</b><span>${comPeso(e,s.kg)}</span></button>`:`<div class="sr ${i===hoje.length?'agora':''}"><b>${i+1}</b><span>set</span></div>`}).join('')}</div>
+  ${ant.length?`<div class="hist"><h3>Before</h3>${ant.slice(0,8).map(l=>`<div><span class="mut">${haDias(l[0].t,agora)}</span><span>${l.map(s=>s.reps).join(', ')}</span><strong>${comPeso(e,Math.max(...l.map(s=>s.kg)))}</strong></div>`).join('')}</div>`:''}
   <div class="barra" id="acao"></div>`;
   mostrarPeso(e);desenharAcao();ligarRolo(e,vs);
 }
+// O sol sobe com o peso. No descanso ele desce: encostou no morro, é hora da próxima.
+function luz(e){
+  const f=D.descanso&&D.descanso.ex===e.id?Math.max(0,D.descanso.ate-Date.now())/1000/D.descanso.total:1,v=valores(e),teto=Math.max(e.peso*1.6,v[Math.min(v.length-1,20)]);
+  Ceu.sol(e.semPeso?.12:(.2+.34*Math.min(1,e.peso/teto))*f); // teto baixo: mais alto, o sol apagaria o número branco
+}
 function mostrarPeso(e){
   const p=$('#ex .peso'),x=num(e.peso);
-  p.classList.toggle('g',x.length>3);
-  p.innerHTML=e.tipo==='placa'?`<small>placa</small> ${x}`:e.tipo==='corpo'&&!e.peso?'<small>só o corpo</small>':`${x} <small>kg</small>`;
+  p.classList.toggle('g',x.length===4);p.classList.toggle('gg',e.semPeso||x.length>4||e.tipo==='placa'||e.tipo==='corpo'&&!e.peso);
+  luz(e);const i=e.semPeso?-1:valores(e).indexOf(e.peso);document.querySelectorAll('.pl').forEach((x,k)=>x.classList.toggle('em',k<=i));
+  p.innerHTML=e.semPeso?'<small>pick a weight</small>':e.tipo==='placa'?`<small>plate</small> ${x}`:e.tipo==='corpo'&&!e.peso?'<small>bodyweight</small>':x;
+  // o número rola na direção da mudança
+  const a=mostrarPeso.a;if(a?.id===e.id&&a.v!==e.peso&&!calmo.matches)p.animate([{transform:`translateY(${e.peso>a.v?.3:-.3}em)`,opacity:.25},{transform:'none',opacity:1}],{duration:190,easing:'cubic-bezier(.23,1,.32,1)'});
+  mostrarPeso.a={id:e.id,v:e.peso};
 }
 function desenharAcao(){
   const e=achar(atual),b=$('#acao');if(!e||!b)return;
   const f=falta(),hoje=D.series.filter(s=>s.ex===e.id&&diaDe(s.t)===diaDe(Date.now())).length,resta=e.series-hoje;
   if(f>0&&D.descanso.ex===e.id){
-    b.innerHTML=`<div class="trilho"><i></i></div><p class="dica">${resta>0?`Descansa. ${resta===1?'Falta 1 série':'Faltam '+resta+' séries'}, ${e.min} a ${e.max} repetições`:'Terminou este. Descansa e vai para o próximo'}</p><div class="desc"><div class="t" data-t role="timer">${relogio(f)}</div><button class="bt" data-a="mais15">+15 s</button><button class="bt" data-a="pular">Pular</button></div>`;
+    b.innerHTML=`<p class="dica">${resta>0?`Rest. ${resta} ${resta===1?'set':'sets'} to go, ${e.min} to ${e.max} reps`:'All sets done. Rest, then the next one'}</p><div class="desc ${Date.now()-(A.ult||0)<400?'abre':''}" style="--p:${Math.min(1,f/D.descanso.total)}"><div class="t" data-t role="timer">${relogio(f)}</div><button class="bt" data-a="mais15">+15 s</button><button class="bt" data-a="pular">Skip</button></div>`;
     tique();return;
   }
-  b.innerHTML=`<p class="dica">${resta>0?`Série ${hoje+1} de ${e.series}, ${e.min} a ${e.max} repetições`:'Séries completas por hoje'}</p><div class="acao"><div class="reps"><button data-a="r-" aria-label="Menos uma repetição">${ic('menos')}</button><output>${reps}<small>reps</small></output><button data-a="r+" aria-label="Mais uma repetição">${ic('mais')}</button></div><button class="bt ${resta>0?'pri':''}" style="flex:1;min-height:58px" data-a="feita">${resta>0?'Série feita':'Mais uma série'}</button></div>`;
+  b.innerHTML=`<p class="dica">${resta>0?`Set ${hoje+1} of ${e.series}, ${e.min} to ${e.max} reps`:'All sets done today'}</p><div class="acao"><div class="reps"><button data-a="r-" aria-label="One rep less">${ic('menos')}</button><output>${reps}<small>reps</small></output><button data-a="r+" aria-label="One rep more">${ic('mais')}</button></div><button class="bt ergue ${resta>0?'pri':''}" data-a="feita">${ic('sobe',22)}${resta>0?'Set done':'One more'}</button></div>`;
 }
 /* A pilha rola, o pino fica: o que está acima do pino é o que sobe com a pessoa. */
 function ligarRolo(e,vs){
-  const r=$('#ex .rolo'),alt=34,ir=i=>r.scrollTop=i*alt;
+  const r=$('#ex .rolo'),alt=36,ir=i=>r.scrollTop=i*alt;
   r.style.paddingBlock=(r.clientHeight-alt)/2+'px';
   ir(vs.indexOf(e.peso));
-  let dedo=false,espera;
+  let dedo=false,espera;r.soltar=()=>dedo=true;
   for(const ev of ['pointerdown','touchstart','wheel'])r.addEventListener(ev,()=>dedo=true,{passive:true});
   r.addEventListener('scroll',()=>{
     if(!dedo)return; // rolagem feita pelo código não muda peso
     const v=vs[Math.max(0,Math.min(vs.length-1,Math.round(r.scrollTop/alt)))];
-    if(v!==e.peso){e.peso=v;mostrarPeso(e)}
+    if(v!==e.peso||e.semPeso){if(e.semPeso)$('#aviso').hidden=true;e.peso=v;delete e.semPeso;mostrarPeso(e)}
     clearTimeout(espera);espera=setTimeout(()=>{salvar();dedo=false;if(atual===e.id)desenharEx();desenharLista()},260);
   },{passive:true});
 }
-function mudarPeso(e,v){e.peso=v;salvar();desenharEx();desenharLista()}
-function abrir(id){atual=id;if(document.body.dataset.tela!=='ex'&&!larga.matches)history.pushState({ex:id},'');document.body.dataset.tela='ex';desenharEx();desenharLista();scrollTo(0,0);acordado()}
+function mudarPeso(e,v){$('#aviso').hidden=true;e.peso=v;delete e.semPeso;salvar();desenharEx();desenharLista()}
+function abrir(id){if(document.body.dataset.tela!=='ex')listaY=scrollY;atual=id;if(document.body.dataset.tela!=='ex'&&!larga.matches)history.pushState({ex:id,g:filtro==='Todos'?null:filtro},'');document.body.dataset.tela='ex';desenharEx();desenharLista();scrollTo(0,0);acordado()}
 
 /* ---------- descanso ---------- */
 let som,trava;
@@ -359,9 +592,10 @@ function tique(){
   if(!D.descanso)return;
   const f=falta();
   // conta pelo relógio, não por contador: a tela apagada não atrasa
-  if(f<=0){const recente=f>-3;D.descanso=null;salvar();if(recente)apitar();desenharAcao();desenharLista();return}
+  if(f<=0){const recente=f>-3;D.descanso=null;salvar();if(recente){apitar();Ceu.onda()}if(achar(atual))luz(achar(atual));desenharAcao();desenharLista();return}
+  if(atual&&atual===D.descanso.ex)luz(achar(atual));
   document.querySelectorAll('[data-t]').forEach(x=>x.textContent=relogio(f));
-  const i=$('.trilho i');if(i)i.style.transform=`scaleX(${Math.min(1,f/D.descanso.total)})`;
+  $('.desc')?.style.setProperty('--p',Math.min(1,(D.descanso.ate-Date.now())/1000/D.descanso.total));
 }
 setInterval(tique,250);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){tique();if(atual)acordado();if(!$('#gaveta').open){desenharLista();if(atual)desenharEx(true)}}});
@@ -370,44 +604,51 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden){tique();i
 const gav=$('#gaveta');
 let novo;
 const abrirGav=h=>{gav.innerHTML=`<div class="gav">${h}</div>`;if(!gav.open)gav.showModal();gav.scrollTop=0};
-const cabGav=t=>`<div class="topo"><h2>${t}</h2><button class="ic" data-a="fechar" aria-label="Fechar">${ic('fecha')}</button></div>`;
+const cabGav=t=>`<div class="topo"><h2>${t}</h2><button class="ic" data-a="fechar" aria-label="Close">${ic('fecha')}</button></div>`;
 const chips=(a,l,v)=>`<div class="chips">${l.map(([k,n])=>`<button class="chip" data-a="${a}" data-v="${k}" aria-pressed="${k===v}">${n}</button>`).join('')}</div>`;
-const botaoFoto=(src,t)=>`<label class="fotobt">${src?`<img class="foto" alt="" src="${src}">`:`<span class="foto">${ic('camera')}</span>`}<span>${t}</span><input type="file" accept="image/*" capture="environment" data-foto></label>`;
+const botaoFoto=(src,t)=>`<label class="fotobt">${src?`<span class="ap"><img alt="" src="${src}"></span>`:`<span class="ap">${ic('camera',30)}</span>`}<span>${t}</span><input type="file" accept="image/*" capture="environment" data-foto></label>`;
 function desenharNovo(){
-  const b=semAcento(novo.nome),acha=CATALOGO.filter(c=>(!novo.grupo||c[1]===novo.grupo)&&(!b||semAcento(c[0]+' '+c[3]).includes(b))&&c[0]!==novo.nome);
-  $('#novo-g').innerHTML=chips('n-grupo',GRUPOS.map(g=>[g,g]),novo.grupo);
+  vestir(gav,novo.grupo||null);
+  const b=semAcento(novo.nome),acha=CATALOGO.filter(c=>(!novo.grupo||c[1]===novo.grupo)&&(!b||semAcento(c[0]+' '+c[3]+' '+c[5]).includes(b))&&c[0]!==novo.nome);
+  $('#novo-g').innerHTML=chips('n-grupo',GRUPOS.map(g=>[g,PARTES[g].nome]),novo.grupo);
   $('#novo-t').innerHTML=chips('n-tipo',Object.entries(TIPOS).map(([k,t])=>[k,t.nome]),novo.tipo);
-  $('#novo-c').innerHTML=acha.length&&!CATALOGO.some(c=>c[0]===novo.nome)?`<h3>É um destes?</h3><div class="cat">${acha.map(c=>`<button data-a="n-cat" data-v="${CATALOGO.indexOf(c)}"><b>${c[0]}</b><span class="mut p">${c[3]}</span></button>`).join('')}</div>`:'';
-  $('#novo-f').innerHTML=botaoFoto(novo.foto,novo.foto?'Trocar foto':'Fotografar o aparelho');
-  $('#novo-ok').textContent=novo.grupo?'Adicionar':'Escolhe a parte do corpo';$('#novo-ok').disabled=!novo.grupo;
+  $('#novo-c').innerHTML=acha.length&&!CATALOGO.some(c=>c[0]===novo.nome)?`<h3>Is it one of these?</h3><div class="cat">${acha.map(c=>`<button data-a="n-cat" data-v="${CATALOGO.indexOf(c)}"><b>${c[0]}</b><span class="mut p">${c[3]}</span></button>`).join('')}</div>`:'';
+  $('#novo-f').innerHTML=botaoFoto(novo.foto,novo.foto?'Change photo':'Take a photo of it');
+  $('#novo-ok').textContent=novo.grupo?'Add':'Pick a body part';$('#novo-ok').disabled=!novo.grupo;
 }
 function gavNovo(){
   novo={nome:'',grupo:filtro==='Todos'?'':filtro,tipo:'maquina',foto:''};
-  abrirGav(cabGav('Novo aparelho')+`<div id="novo-f"></div><h3>Parte do corpo</h3><div id="novo-g"></div><h3><label for="novo-n">Nome, se souber</label></h3><input class="campo" id="novo-n" autocomplete="off" placeholder="Nome ou movimento: puxa, empurra"><h3>Como conta o peso</h3><div id="novo-t"></div><div id="novo-c"></div><div class="fim"><button class="bt pri" id="novo-ok" data-a="n-ok"></button></div>`);
+  abrirGav(cabGav('New machine')+`<div id="novo-f"></div><h3>Body part</h3><div id="novo-g"></div><h3><label for="novo-n">Name, if you know it</label></h3><input class="campo" id="novo-n" autocomplete="off" placeholder="Name or movement: pull, push"><h3>How the weight counts</h3><div id="novo-t"></div><div id="novo-c"></div><div class="fim"><button class="bt pri" id="novo-ok" data-a="n-ok"></button></div>`);
   $('#novo-n').oninput=ev=>{
     novo.nome=ev.target.value;
-    const c=CATALOGO.find(c=>semAcento(c[0])===semAcento(novo.nome.trim()));
+    const c=CATALOGO.find(c=>c[0]===emIngles(novo.nome));
     if(c)Object.assign(novo,{grupo:c[1],tipo:c[2]}); // digitou o nome inteiro: já sabemos o resto
     desenharNovo()};
   desenharNovo();
 }
-const passos=(r,k,v)=>`<div class="linha"><span>${r}</span><div class="mm"><button data-a="aj" data-k="${k}" data-v="-1" aria-label="${r}: menos">${ic('menos')}</button><output>${v}</output><button data-a="aj" data-k="${k}" data-v="1" aria-label="${r}: mais">${ic('mais')}</button></div></div>`;
+const passos=(r,k,v)=>`<div class="linha"><span>${r}</span><div class="mm"><button data-a="aj" data-k="${k}" data-v="-1" aria-label="${r}: less">${ic('menos')}</button><output>${v}</output><button data-a="aj" data-k="${k}" data-v="1" aria-label="${r}: more">${ic('mais')}</button></div></div>`;
 function gavAjustes(){
-  const e=achar(atual),y=gav.open?gav.scrollTop:0;
-  abrirGav(cabGav('Ajustes')+`${fotos[e.id]?`<img alt="Foto do aparelho" src="${fotos[e.id]}" style="width:100%;max-height:46vh;object-fit:contain;border-radius:4px;background:var(--line)">`:''}${botaoFoto(fotos[e.id],fotos[e.id]?'Trocar foto':'Fotografar o aparelho')}
-  <h3><label for="aj-n">Nome</label></h3><input class="campo" id="aj-n" autocomplete="off" value="${esc(e.nome)}">
-  <h3>Parte do corpo</h3>${chips('aj-grupo',GRUPOS.map(g=>[g,g]),e.grupo)}
-  <h3>Como conta o peso</h3>${chips('aj-tipo',Object.entries(TIPOS).map(([k,t])=>[k,t.nome]),e.tipo)}
-  <h3>De quanto em quanto sobe</h3>${chips('aj-passo',[1,2,2.5,5,10].map(p=>[String(p),num(p)]),String(e.passo))}
-  <h3>Meta</h3>${passos('Séries','series',e.series)}${passos('Repetições, de','min',e.min)}${passos('Repetições, até','max',e.max)}${passos('Descanso','descanso',relogio(e.descanso))}
-  <div class="fim" style="position:static"><button class="bt" data-a="arquivar">Arquivar exercício</button></div>`);
+  const e=achar(atual),y=gav.open?gav.scrollTop:0;vestir(gav,e.grupo);
+  abrirGav(cabGav('Settings')+`${fotos[e.id]?`<img alt="Photo of the machine" src="${fotos[e.id]}" style="width:100%;max-height:46vh;object-fit:contain;border-radius:28px;background:var(--surf)">`:''}${botaoFoto(fotos[e.id],fotos[e.id]?'Change photo':'Take a photo of it')}
+  <h3><label for="aj-n">Name</label></h3><input class="campo" id="aj-n" autocomplete="off" value="${esc(e.nome)}">
+  <h3>Body part</h3>${chips('aj-grupo',GRUPOS.map(g=>[g,PARTES[g].nome]),e.grupo)}
+  <h3>How the weight counts</h3>${chips('aj-tipo',Object.entries(TIPOS).map(([k,t])=>[k,t.nome]),e.tipo)}
+  <h3>Weight goes up by</h3>${chips('aj-passo',[1,2,2.5,5,10].map(p=>[String(p),num(p)]),String(e.passo))}
+  <h3>Goal</h3>${passos('Sets','series',e.series)}${passos('Reps, from','min',e.min)}${passos('Reps, up to','max',e.max)}${passos('Rest','descanso',relogio(e.descanso))}
+  <div class="fim" style="position:static"><button class="bt" data-a="arquivar">Archive exercise</button></div>`);
   gav.scrollTop=y;
   $('#aj-n').onchange=ev=>{const v=ev.target.value.trim();if(v){e.nome=v;salvar()}else ev.target.value=e.nome};
 }
+function gavConfirmar(){
+  const l=aConfirmar(),y=gav.open?gav.scrollTop:0;if(!l.length)return gav.close();
+  abrirGav(cabGav('At your gym?')+GRUPOS.filter(g=>l.some(c=>c[1]===g)).map(g=>`<section style="${cor(g)}"><h3><em>${PARTES[g].nome}</em></h3>${l.filter(c=>c[1]===g).map(c=>{const i=CATALOGO.indexOf(c);return `<div class="conf"><span><b>${c[0]}</b><span class="mut p">${c[3]}</span></span><button class="bt" data-a="nao-tem" data-v="${i}" aria-label="${c[0]}: not there">No</button><button class="bt sim" data-a="tem" data-v="${i}" aria-label="${c[0]}: it is there">Yes</button></div>`}).join('')}</section>`).join('')+'<div style="height:40px"></div>');
+  gav.scrollTop=y;
+}
 function gavCopia(){
+  vestir(gav,null);
   const arq=D.exercicios.filter(e=>e.arquivado);
-  abrirGav(cabGav('Cópia dos pesos')+`<p class="mut">Tudo fica só neste aparelho. ${D.copiaEm?'Última cópia '+haDias(D.copiaEm,Date.now())+'.':'Nenhuma cópia ainda.'}</p><button class="bt pri" style="width:100%" data-a="exportar">Guardar cópia</button><label class="fotobt"><span>Trazer uma cópia</span><input type="file" accept=".json,application/json" data-copia></label>
-  ${arq.length?`<h3>Arquivados</h3>${arq.map(e=>`<div class="linha"><span>${esc(e.nome)}</span><button class="bt" data-a="desarquivar" data-v="${e.id}">Trazer de volta</button></div>`).join('')}`:''}`);
+  abrirGav(cabGav('Backup')+`<p class="mut">Everything lives only on this phone. ${D.copiaEm?'Last backup '+haDias(D.copiaEm,Date.now())+'.':'No backup yet.'}</p><button class="bt pri" style="width:100%" data-a="exportar">Save a backup</button><label class="fotobt"><span>Restore a backup</span><input type="file" accept=".json,application/json" data-copia></label>
+  ${arq.length?`<h3>Archived</h3>${arq.map(e=>`<div class="linha"><span>${esc(e.nome)}</span><button class="bt" data-a="desarquivar" data-v="${e.id}">Bring back</button></div>`).join('')}`:''}`);
 }
 gav.addEventListener('close',()=>{document.body.append($('#aviso'));desenharLista();if(atual)desenharEx(true)});
 gav.addEventListener('click',ev=>{if(ev.target===gav)gav.close()});
@@ -417,69 +658,104 @@ async function reduzir(arq){
   c.width=Math.round(b.width*k);c.height=Math.round(b.height*k);c.getContext('2d').drawImage(b,0,0,c.width,c.height);
   return c.toDataURL('image/jpeg',.78);
 }
-async function guardarFoto(id,f){fotos[id]=f;await gravar([['fotos',fotos]]).catch(()=>avisar('Não consegui guardar a foto.'))}
+async function guardarFoto(id,f){fotos[id]=f;await gravar([['fotos',fotos]]).catch(()=>avisar("Couldn't save the photo."))}
 async function exportar(){
   const txt=JSON.stringify({app:'academia',versao:1,em:new Date().toISOString(),dados:D,fotos});
-  const arq=new File([txt],`academia-${diaDe(Date.now())}.json`,{type:'application/json'});
+  const arq=new File([txt],`gym-${diaDe(Date.now())}.json`,{type:'application/json'});
   try{
     if(!larga.matches&&navigator.canShare?.({files:[arq]}))await navigator.share({files:[arq]});
     else{const a=document.createElement('a');a.href=URL.createObjectURL(arq);a.download=arq.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
-    D.copiaEm=Date.now();await salvar();if(gav.open)gavCopia();else desenharLista();avisar('Cópia criada.');
-  }catch(x){if(x.name!=='AbortError')avisar('Não consegui criar a cópia.')}
+    D.copiaEm=Date.now();await salvar();if(gav.open)gavCopia();else desenharLista();avisar('Backup created.');
+  }catch(x){if(x.name!=='AbortError')avisar("Couldn't create the backup.")}
 }
 async function importar(arq){
   let c;try{c=JSON.parse(await arq.text())}catch{}
-  if(!copiaValida(c))return avisar('Este arquivo não é uma cópia daqui.');
+  if(!copiaValida(c))return avisar('This file is not a backup from here.');
   const antes=[D,fotos];
   const por=async(d,f)=>{D=d;fotos=f;atual=null;document.body.dataset.tela='lista';$('#ex').innerHTML='';await gravar([['dados',structuredClone(D)],['fotos',fotos]]);gav.close();desenharLista()};
-  try{await por({exercicios:c.dados.exercicios,series:c.dados.series,descanso:null,copiaEm:Date.now()},c.fotos||{});avisar(`${ativos().length} exercícios de volta.`,()=>por(...antes))}
-  catch{[D,fotos]=antes;avisar('Não consegui guardar a cópia aqui.')}
+  try{await por(traduzir({exercicios:c.dados.exercicios,series:c.dados.series,descanso:null,copiaEm:Date.now(),base:1,naoTem:Array.isArray(c.dados.naoTem)?c.dados.naoTem.filter(n=>typeof n==='string'):[]}),c.fotos||{});avisar(`${ativos().length} exercises restored.`,()=>por(...antes))}
+  catch{[D,fotos]=antes;avisar("Couldn't save the backup here.")}
 }
 
 /* ---------- toques ---------- */
 const LIM={series:[1,10,1],min:[1,50,1],max:[1,50,1],descanso:[15,600,15]};
+// a escultura tocada viaja até o lugar novo; navegador sem esse recurso só troca
+const trocar=f=>document.startViewTransition&&!calmo.matches?document.startViewTransition(f):f();
 const A={
-  filtro:v=>{filtro=v;desenharLista()},abrir,novo:gavNovo,copia:gavCopia,exportar,ajustes:gavAjustes,fechar:()=>gav.close(),
+  filtro(v){
+    if(v===filtro)return;
+    if(!larga.matches)history[filtro==='Todos'?'pushState':'replaceState']({g:v},'');
+    trocar(()=>{filtro=v;const e=larga.matches&&ativos().find(e=>e.grupo===v);e?abrir(e.id):desenharLista();scrollTo(0,0)});
+  },
+  casa(){if(history.state?.g&&!larga.matches){A.anima=true;return history.back()}trocar(()=>{filtro='Todos';desenharLista();scrollTo(0,0)})},
+  confirmar:gavConfirmar,
+  placa:v=>{const r=$('#ex .rolo');r.soltar();r.scrollTo({top:v*36,behavior:'smooth'});if(Math.round(r.scrollTop/36)===+v)mudarPeso(achar(atual),valores(achar(atual))[v])},
+  tem:v=>{const c=CATALOGO[v],e=criar(c[0],c[1],c[2]);salvar();gavConfirmar();desenharLista();avisar(`${c[0]} is on your list.`,()=>{D.exercicios=D.exercicios.filter(x=>x!==e);salvar();desenharLista();if(gav.open)gavConfirmar()})},
+  'nao-tem':v=>{const n=CATALOGO[v][0];D.naoTem.push(n);salvar();gavConfirmar();desenharLista();avisar(`${n} is out.`,()=>{D.naoTem=D.naoTem.filter(x=>x!==n);salvar();desenharLista();if(gav.open)gavConfirmar()})},abrir,novo:gavNovo,copia:gavCopia,exportar,ajustes:gavAjustes,fechar:()=>gav.close(),
   voltar:()=>history.state?.ex?history.back():fecharEx(),
-  menos:()=>{const e=achar(atual),v=valores(e).filter(x=>x<e.peso).pop();if(v!==undefined)mudarPeso(e,v)},
+  menos:()=>{const e=achar(atual),v=valores(e).filter(x=>x<e.peso).pop();if(v!==undefined)mudarPeso(e,v);else if(e.semPeso)mudarPeso(e,e.peso)},
   mais:()=>{const e=achar(atual),v=valores(e).find(x=>x>e.peso);if(v!==undefined)mudarPeso(e,v)},
-  subir:v=>{const e=achar(atual),a=e.peso;mudarPeso(e,+v);avisar(`Agora são ${comPeso(e,+v)}.`,()=>mudarPeso(e,a))},
+  subir:v=>{const e=achar(atual),a=e.peso;mudarPeso(e,+v);avisar(`Now it's ${comPeso(e,+v)}.`,()=>mudarPeso(e,a))},
   'r-':()=>{reps=Math.max(1,reps-1);desenharAcao()},'r+':()=>{reps=Math.min(99,reps+1);desenharAcao()},
   feita(){
-    const e=achar(atual),t=Date.now();if(t-(A.ult||0)<600)return;A.ult=t; // toque duplo não vira duas séries
+    const e=achar(atual),t=Date.now();if(e.semPeso)return avisar('First drag the stack to your weight.');if(t-(A.ult||0)<600)return;A.ult=t; // toque duplo não vira duas séries
     prepararSom();acordado();
     D.series.push({ex:e.id,kg:e.peso,reps,t});D.descanso={ex:e.id,ate:t+e.descanso*1000,total:e.descanso};
     salvar();desenharEx();desenharLista();
-    const i=valores(e).indexOf(e.peso);document.querySelectorAll('.pl').forEach((p,k)=>p.classList.toggle('em',k<=i));
-    $('.pilha').classList.add('sobe');
+    $('.pilha').classList.add('sobe');Ceu.onda();
+    if(!calmo.matches){const b=document.createElement('i');b.className='borda';b.style.cssText=cor(e.grupo);b.onanimationend=()=>b.remove();document.body.append(b)}
   },
-  tirar:v=>{const s=D.series.find(x=>x.t===+v&&x.ex===atual),d=D.descanso;D.series=D.series.filter(x=>x!==s);D.descanso=null;salvar();desenharEx();desenharLista();avisar('Série tirada.',()=>{D.series.push(s);D.descanso=d;salvar();desenharEx();desenharLista()})},
-  mais15:()=>{D.descanso.ate+=15e3;D.descanso.total=Math.max(D.descanso.total,falta());salvar();tique()},
-  pular:()=>{D.descanso=null;salvar();desenharAcao();desenharLista()},
+  tirar:v=>{const s=D.series.find(x=>x.t===+v&&x.ex===atual),d=D.descanso;if(!s)return;D.series=D.series.filter(x=>x!==s);D.descanso=null;salvar();desenharEx();desenharLista();avisar('Set removed.',()=>{D.series.push(s);D.descanso=d;salvar();desenharEx();desenharLista()})},
+  mais15:()=>{if(!D.descanso)return;D.descanso.ate+=15e3;D.descanso.total=Math.max(D.descanso.total,falta());salvar();tique()},
+  pular:()=>{D.descanso=null;salvar();luz(achar(atual));desenharAcao();desenharLista()},
   'n-grupo':v=>{novo.grupo=v;desenharNovo()},'n-tipo':v=>{novo.tipo=v;desenharNovo()},
   'n-cat':v=>{const c=CATALOGO[v];Object.assign(novo,{nome:c[0],grupo:c[1],tipo:c[2]});$('#novo-n').value=c[0];desenharNovo();gav.scrollTop=0},
   async 'n-ok'(){
     if(!novo.grupo)return;
-    const t=TIPOS[novo.tipo],n=ativos().filter(e=>e.grupo===novo.grupo).length+1,id='e'+Date.now().toString(36);
-    D.exercicios.push({id,nome:novo.nome.trim()||`${novo.grupo}, aparelho ${n}`,grupo:novo.grupo,tipo:novo.tipo,passo:t.passo,peso:novo.tipo==='corpo'?0:t.passo,series:3,min:8,max:12,descanso:90});
+    const n=ativos().filter(e=>e.grupo===novo.grupo).length+1,{id}=criar(novo.nome.trim()||`${PARTES[novo.grupo].nome} machine ${n}`,novo.grupo,novo.tipo);
     if(novo.foto)await guardarFoto(id,novo.foto);
-    await salvar();gav.close();abrir(id);navigator.storage?.persist?.();
+    await salvar();gav.close();
+    if(!larga.matches&&filtro!==novo.grupo)history[filtro==='Todos'?'pushState':'replaceState']({g:novo.grupo},''); // voltar cai na lista onde ele entrou
+    filtro=novo.grupo;abrir(id);navigator.storage?.persist?.();
   },
   'aj-grupo':v=>{achar(atual).grupo=v;salvar();gavAjustes()},
   'aj-tipo':v=>{const e=achar(atual);e.tipo=v;e.passo=TIPOS[v].passo;salvar();gavAjustes()},
   'aj-passo':v=>{achar(atual).passo=+v;salvar();gavAjustes()},
   aj(v,k){const e=achar(atual),[a,b,p]=LIM[k];e[k]=Math.min(b,Math.max(a,e[k]+v*p));if(k==='min')e.max=Math.max(e.max,e.min);if(k==='max')e.min=Math.min(e.min,e.max);salvar();gavAjustes()},
-  arquivar(){const e=achar(atual);e.arquivado=true;salvar();voltarTudo();avisar(`${e.nome} arquivado.`,()=>{e.arquivado=false;salvar();desenharLista()})},
+  arquivar(){const e=achar(atual);e.arquivado=true;salvar();voltarTudo();avisar(`${e.nome} archived.`,()=>{e.arquivado=false;salvar();desenharLista()})},
   desarquivar:v=>{achar(v).arquivado=false;salvar();gavCopia()}};
-function fecharEx(){atual=null;document.body.dataset.tela='lista';$('#ex').innerHTML='';desenharLista();trava?.release?.().catch(()=>{});trava=null}
+function fecharEx(){
+  atual=null;document.body.dataset.tela='lista';$('#ex').innerHTML='';desenharLista();scrollTo(0,listaY);trava?.release?.().catch(()=>{});trava=null;
+  const e=larga.matches&&(ativos().find(e=>e.grupo===filtro)||ativos()[0]);if(e)abrir(e.id); // no computador o lado direito nunca fica vazio
+}
 function voltarTudo(){gav.close();A.voltar()}
-addEventListener('popstate',()=>{if(gav.open)gav.close();fecharEx()});
-document.addEventListener('click',ev=>{const b=ev.target.closest('[data-a]');if(b)A[b.dataset.a](b.dataset.v,b.dataset.k)});
+// A tela segue o histórico: voltar, avançar e recarregar caem no lugar certo.
+function seguir(st){
+  if(larga.matches)return;
+  const f=st?.g||'Todos';if(f!==filtro)listaY=0;filtro=f;
+  const e=st?.ex&&achar(st.ex);if(e&&!e.arquivado){document.body.dataset.tela='ex';abrir(e.id)}else fecharEx();
+}
+addEventListener('popstate',()=>{if(gav.open)gav.close();A.anima?trocar(()=>seguir(history.state)):seguir(history.state);A.anima=false});
+// Erguer: arrasta o botão para cima e a luz sobe junto. Toque simples continua valendo.
+let puxao=null;const ALTO=90;
+document.addEventListener('pointerdown',ev=>{const b=ev.target.closest('.ergue');if(b&&!puxao){puxao={b,y:ev.clientY,id:ev.pointerId,d:0};try{b.setPointerCapture(ev.pointerId)}catch{}}});
+document.addEventListener('pointermove',ev=>{
+  const p=puxao;if(!p||ev.pointerId!==p.id)return;
+  p.d=Math.max(0,p.y-ev.clientY);if(p.d>8)p.b.classList.add('leva');
+  p.b.style.translate=`0 ${-Math.min(p.d,ALTO+(p.d-ALTO)*.15)}px`;p.b.classList.toggle('solta',p.d>=ALTO);Ceu.puxar(Math.min(1,p.d/ALTO));
+},{passive:true});
+const largar=ev=>{
+  const p=puxao;if(!p||ev.pointerId!==p.id)return;puxao=null;Ceu.puxar(0);p.b.classList.remove('leva','solta');p.b.style.translate='';
+  if(p.d>8)A.calado=Date.now(); // o clique que vem depois do arrasto não conta
+  if(ev.type==='pointerup'&&p.d>=ALTO)A.feita();
+};
+for(const k of ['pointerup','pointercancel'])document.addEventListener(k,largar);
+document.addEventListener('click',ev=>{const b=ev.target.closest('[data-a]');if(!b||b.dataset.a==='feita'&&Date.now()-(A.calado||0)<400)return;A[b.dataset.a](b.dataset.v,b.dataset.k)});
 document.addEventListener('change',async ev=>{
   const f=ev.target.files?.[0];if(!f)return;
   if('copia' in ev.target.dataset)return importar(f);
   try{const img=await reduzir(f);if($('#novo-n')){novo.foto=img;desenharNovo()}else{await guardarFoto(atual,img);gavAjustes()}}
-  catch{avisar('Não consegui ler esta foto.')}
+  catch{avisar("Couldn't read this photo.")}
 });
 
 /* ---------- conferir as regras ---------- */
@@ -494,15 +770,19 @@ window.__autoteste=()=>{
   ok(valores({...e,peso:42}).includes(42),'peso fora do passo não some');
   ok(repsPrevistas(e,[...s([10,9,8],40,h-3*d),...s([10])],h+6e5)===9,'segunda série lembra a segunda do último treino');
   ok(repsPrevistas({...e,peso:45},s([12,12,12],40,h-3*d),h)===8,'peso novo volta para o começo da faixa');
-  ok(haDias(new Date(2026,11,27,23,50).getTime(),new Date(2026,11,28,0,10).getTime())==='ontem','virada do dia');
+  ok(haDias(new Date(2026,11,27,23,50).getTime(),new Date(2026,11,28,0,10).getTime())==='yesterday','virada do dia');
   ok(!copiaValida({app:'academia',dados:{exercicios:[{id:'x'}],series:[]}}),'cópia quebrada recusada');
+  ok(new Set(CATALOGO.map(c=>c[0])).size===CATALOGO.length,'nome repetido no catálogo');
   ok(CATALOGO.every(c=>GRUPOS.includes(c[1])&&TIPOS[c[2]]),'catálogo com grupo ou tipo errado');
+  ok(CATALOGO.every(c=>c.length===6),'catálogo com coluna faltando');
+  const m=traduzir({exercicios:[{nome:'Supino reto no Smith',peso:42},{nome:'Remada unilateral com halter'},{nome:'Costas, aparelho 2'},{nome:'Máquina azul'}],naoTem:['Cadeira extensora']});
+  ok(m.exercicios.map(e=>e.nome).join()==='Smith machine bench press,One-arm dumbbell row,Back machine 2,Máquina azul'&&m.exercicios[0].peso===42&&m.naoTem[0]==='Leg extension','tradução dos dados antigos');
   return f;
 };
 (async()=>{
-  try{D={...D,...await ler('dados')};fotos=await ler('fotos')||{}}catch{avisar('Este navegador não deixa guardar. Sai do modo privado.')}
-  if(history.state?.ex)history.replaceState(null,'');
-  desenharLista();if(larga.matches&&ativos()[0])abrir(ativos()[0].id);
+  try{D={...D,...await ler('dados')};traduzir(D);fotos=await ler('fotos')||{};
+    if(!D.base){for(const c of CATALOGO)if(c[4]==='v'&&!conhecido(c[0]))criar(c[0],c[1],c[2]);D.base=1;await salvar()}}catch{avisar("This browser won't save data. Leave private mode.")}
+  larga.matches?(desenharLista(),ativos()[0]&&abrir(ativos()[0].id)):seguir(history.state);
   if('serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 })();
 </script>
