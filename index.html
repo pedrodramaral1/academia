@@ -123,9 +123,10 @@ body[data-tela=ex] #ex{display:block} body[data-tela=ex] #lista{display:none}
 .sr span{background:var(--etiq);border-radius:12px;padding:3px 10px}
 .sr b{display:grid;place-items:center;width:64px;height:64px;border-radius:50%;font:700 24px var(--f);background:rgb(0 0 0/.34);box-shadow:var(--fio);color:var(--ink);text-shadow:0 0 6px #000,0 0 2px #000}
 .sr.agora b{background:var(--claro);color:var(--preto);text-shadow:none}
-.sr.ok b{background:radial-gradient(circle at 34% 20%,rgb(255 255 255/.8) 0 5%,transparent 30%),color-mix(in srgb,var(--c) 34%,transparent);color:var(--ink)}
-@keyframes nasce{from{transform:translateY(60px) scale(.4);opacity:0}}
-.sr.nova b{animation:nasce .6s var(--mola)}
+.sr.ok b{background:radial-gradient(circle at 34% 20%,rgb(255 255 255/.8) 0 5%,transparent 30%),color-mix(in srgb,var(--c) 22%,rgb(0 0 0/.3));box-shadow:var(--fio),inset 0 0 0 2.5px var(--c);color:var(--ink)}
+/* a série sai do botão, sobe e assenta no lugar dela */
+@keyframes nasce{from{transform:translateY(30vh) scale(.5);opacity:0}35%{opacity:1}}
+.sr.nova{position:relative;z-index:2} .sr.nova b{animation:nasce .52s var(--mola)}
 .hist{margin-top:24px;background:var(--vidro);box-shadow:var(--fio);border-radius:28px;padding:16px 20px} .hist h3{font:660 17px/1.3 var(--f)}
 .hist div{display:flex;gap:12px;justify-content:space-between;padding:11px 0}
 .hist strong{font-weight:640}
@@ -142,7 +143,7 @@ body[data-tela=ex] #ex{display:block} body[data-tela=ex] #lista{display:none}
 .dica{margin:0 0 10px;padding-left:4px;font-size:15px;color:var(--ink);text-shadow:0 0 8px #000}
 /* a borda acesa é o descanso que falta; o relógio abre a partir do botão */
 .desc{display:grid;grid-template-columns:1fr auto auto;gap:8px;align-items:center;padding:14px 14px 14px 24px;border-radius:46px;border:4px solid transparent;box-shadow:var(--fio);background:rgb(0 0 0/.22);-webkit-backdrop-filter:blur(10px) saturate(1.5);backdrop-filter:blur(10px) saturate(1.5);position:relative}
-.desc::before{content:'';position:absolute;inset:-4px;border-radius:inherit;padding:4px;pointer-events:none;background:conic-gradient(#fff,var(--c) calc(var(--p)*360deg),rgb(255 255 255/.14) 0);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;transition:--p .3s linear}
+.desc::before{content:'';position:absolute;inset:-4px;border-radius:inherit;padding:4px;pointer-events:none;background:conic-gradient(var(--c),var(--c) calc(var(--p)*360deg - 50deg),#fff calc(var(--p)*360deg),rgb(255 255 255/.14) 0);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;transition:--p .3s linear}
 .desc.abre{animation:abre .5s var(--sai)}
 @keyframes abre{from{clip-path:inset(8px 0 8px 52% round 46px)}to{clip-path:inset(0 0 0 0 round 46px)}}
 .desc .t{font:700 50px/1 var(--f)}
@@ -272,21 +273,44 @@ const cor=g=>`--c:${PARTES[g].c};--d:${PARTES[g].d}`;
 // Nomes que a versão em português gravou, pela posição no catálogo.
 const ANTES={'Pulldown com braços retos na polia':1,'Remada unilateral com halter':2,'Extensão lombar no banco':8,'Crucifixo na polia':11,'Voador na máquina':14,'Tríceps na polia':42};
 
+// Nomes que só a 1ª versão gravou. Texto no lugar da posição: o do catálogo diria mais do que ele dizia.
+const V1={'Puxada na frente':0,'Remada baixa':4,'Remada na máquina':5,'Remada unilateral':2,'Remada curvada':7,'Pulldown com braços retos':1,'Lombar no banco':8,
+  'Supino na máquina':12,'Supino reto':15,'Supino inclinado':10,Voador:14,'Flexão':16,
+  'Leg press':17,'Agachamento livre':19,Stiff:27,Afundo:28,'Elevação pélvica':29,Panturrilha:'Calf raise',
+  'Desenvolvimento com halter':30,'Elevação lateral':31,'Elevação frontal':36,'Voador inverso':35,'Face pull':33,Encolhimento:37,
+  'Rosca direta':39,'Rosca alternada':40,'Rosca martelo':41,'Rosca Scott':'Preacher curl','Tríceps francês':44,'Tríceps testa':43,Mergulho:45};
+
 const doisDig=n=>String(n).padStart(2,'0');
 const diaDe=t=>{const d=new Date(t);return d.getFullYear()+'-'+doisDig(d.getMonth()+1)+'-'+doisDig(d.getDate())};
 const num=n=>String(n);
 const relogio=s=>Math.floor(s/60)+':'+doisDig(s%60);
 const semAcento=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 // Nome em português, digitado ou de uma versão antiga, vira o do catálogo. O que ele inventou fica como está.
-function emIngles(n){
+// v1 só para dado antigo: hoje ele pode escrever "Leg press" querendo dizer outro aparelho.
+function emIngles(n,v1=true){
+  if(v1&&Object.hasOwn(V1,n))return CATALOGO[V1[n]]?.[0]||V1[n];
   const k=semAcento(n.trim()),c=CATALOGO[ANTES[n]]||CATALOGO.find(c=>semAcento(c[5])===k||semAcento(c[0])===k);if(c)return c[0];
   const m=/^(.+), aparelho (\d+)$/.exec(n);return m&&PARTES[m[1]]?`${PARTES[m[1]].nome} machine ${m[2]}`:n;
 }
-function traduzir(d){for(const e of d.exercicios)e.nome=emIngles(e.nome);d.naoTem=(d.naoTem||[]).map(emIngles);return d}
+// Uma vez por conjunto de dados (d.nomes): depois disso, nome em português é escolha dele.
+function traduzir(d,fotos={}){
+  if(d.nomes)return d;
+  const virgem=e=>(e.semPeso||e.tipo==='corpo'&&!e.peso)&&e.series===3&&e.min===8&&e.max===12&&e.descanso===90&&!fotos[e.id]&&!(d.series||[]).some(s=>s.ex===e.id);
+  for(const e of [...d.exercicios]){
+    const n=emIngles(e.nome,e.id?.length===9); // a 1ª versão não punha contador no fim do id
+    if(n===e.nome)continue;
+    const igual=d.exercicios.find(x=>x!==e&&x.nome===n),sai=igual&&(virgem(igual)?igual:virgem(e)?e:null);
+    if(igual&&!sai)continue; // os dois em uso: ficam os dois, com os nomes que têm
+    e.nome=n;if(sai)d.exercicios=d.exercicios.filter(x=>x!==sai);
+  }
+  d.naoTem=(d.naoTem||[]).map(n=>emIngles(n));d.nomes=1;return d;
+}
 function haDias(t,agora){
   const n=Math.round((new Date(diaDe(agora)+'T12:00')-new Date(diaDe(t)+'T12:00'))/864e5);
   return n<=0?'today':n===1?'yesterday':n+' days ago';
 }
+// O dia de treino vira às 4 h: quem passa da meia-noite continua o mesmo treino.
+const VIRA=4*36e5,treinoDe=t=>diaDe(t-VIRA),quando=(t,agora)=>haDias(t-VIRA,agora-VIRA);
 function comPeso(ex,p){const t=TIPOS[ex.tipo];return ex.tipo==='placa'?'plate '+p:ex.tipo==='corpo'&&!p?'bodyweight':num(p)+' '+t.un}
 function valores(ex){ // múltiplos do passo, mais o peso atual se ele cair fora
   const v=new Set([ex.peso]),min=ex.tipo==='corpo'?0:ex.passo;
@@ -295,7 +319,7 @@ function valores(ex){ // múltiplos do passo, mais o peso atual se ele cair fora
 }
 function sessoes(ex,series){ // mais recente primeiro
   const m=new Map();
-  for(const s of series)if(s.ex===ex.id){const d=diaDe(s.t);m.has(d)||m.set(d,[]);m.get(d).push(s)}
+  for(const s of series)if(s.ex===ex.id){const d=treinoDe(s.t);m.has(d)||m.set(d,[]);m.get(d).push(s)}
   return [...m.values()].map(l=>l.sort((a,b)=>a.t-b.t)).sort((a,b)=>b[0].t-a[0].t);
 }
 // Sobe só quando TODAS as séries previstas chegaram ao topo da faixa, no peso atual ou acima.
@@ -305,7 +329,7 @@ function sugestao(ex,series){
   return valores(ex).find(v=>v>ex.peso)??null;
 }
 function repsPrevistas(ex,series,agora){
-  const ss=sessoes(ex,series),hoje=ss[0]&&diaDe(ss[0][0].t)===diaDe(agora)?ss[0]:[];
+  const ss=sessoes(ex,series),hoje=ss[0]&&treinoDe(ss[0][0].t)===treinoDe(agora)?ss[0]:[];
   const antes=hoje.length?ss[1]:ss[0],igual=antes&&antes[hoje.length];
   if(igual&&igual.kg===ex.peso)return igual.reps;
   const ult=hoje[hoje.length-1];
@@ -313,18 +337,72 @@ function repsPrevistas(ex,series,agora){
 }
 function copiaValida(c){
   return !!c&&c.app==='academia'&&Array.isArray(c.dados?.exercicios)&&Array.isArray(c.dados?.series)
-    &&c.dados.exercicios.every(e=>typeof e.id==='string'&&typeof e.nome==='string'&&GRUPOS.includes(e.grupo)&&Object.hasOwn(TIPOS,e.tipo)&&[e.peso,e.passo,e.series,e.min,e.max,e.descanso].every(Number.isFinite)&&e.passo>0)
-    &&c.dados.series.every(s=>typeof s.ex==='string'&&[s.kg,s.reps,s.t].every(Number.isFinite))
+    &&c.dados.exercicios.every(e=>e&&typeof e.id==='string'&&typeof e.nome==='string'&&GRUPOS.includes(e.grupo)&&Object.hasOwn(TIPOS,e.tipo)&&[e.peso,e.passo,e.series,e.min,e.max,e.descanso].every(Number.isFinite)&&e.passo>0)
+    &&c.dados.series.every(s=>s&&typeof s.ex==='string'&&[s.kg,s.reps,s.t].every(Number.isFinite))
     &&Object.values(c.fotos||{}).every(f=>/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(f));
+}
+
+// Outra aba gravou depois da minha última leitura: fica o dela, mais o que eu mudei desde a base.
+const chaveSerie=s=>s.ex+'|'+s.t;
+function juntar(base,meu,deles){
+  const igual=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+  const campos=(b,m,d)=>{const r={...d};for(const k of new Set([...Object.keys(b),...Object.keys(m)]))if(!igual(b[k],m[k]))k in m?r[k]=m[k]:delete r[k];return r};
+  const lista=(k,ch)=>{
+    const mapa=o=>new Map((o[k]||[]).map(x=>[ch(x),x])),B=mapa(base),M=mapa(meu),r=[];
+    for(const x of deles[k]||[]){const c=ch(x),b=B.get(c),m=M.get(c);M.delete(c);if(m||!b)r.push(m&&typeof m==='object'?campos(b||{},m,x):x)} // sem m e com b: eu apaguei
+    for(const [c,m] of M)if(!B.has(c)||!igual(B.get(c),m))r.push(m);
+    return r};
+  return {...campos(base,meu,deles),exercicios:lista('exercicios',e=>e.id),series:lista('series',chaveSerie),naoTem:lista('naoTem',n=>n)};
 }
 
 /* ---------- guardar no aparelho ---------- */
 // Nome próprio: outros apps no mesmo endereço do GitHub dividem o mesmo armazenamento.
-const banco=new Promise((ok,erro)=>{const r=indexedDB.open('academia',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>ok(r.result);r.onerror=()=>erro(r.error)});
-const ler=async k=>{const b=await banco;return new Promise((ok,erro)=>{const r=b.transaction('kv').objectStore('kv').get(k);r.onsuccess=()=>ok(r.result);r.onerror=()=>erro(r.error)})};
-const gravar=async pares=>{const b=await banco;return new Promise((ok,erro)=>{const t=b.transaction('kv','readwrite');for(const [k,v] of pares)t.objectStore('kv').put(v,k);t.oncomplete=ok;t.onerror=t.onabort=()=>erro(t.error)})};
+let banco=null; // promessa da conexão; o iPhone derruba a conexão com o app em segundo plano
+const abrirBanco=()=>banco??=new Promise((ok,erro)=>{
+  const r=indexedDB.open('academia',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onerror=()=>erro(r.error);
+  r.onsuccess=()=>{r.result.onclose=()=>banco=null;ok(r.result)}});
+// Falhou ou não respondeu: reabre e tenta mais uma vez. Repetir a mesma gravação não duplica nada.
+async function tentar(f){
+  for(let i=0;;i++){
+    let k;const prazo=new Promise((_,erro)=>k=setTimeout(()=>erro(Error('banco sem resposta')),8000));
+    try{return await Promise.race([prazo,(async()=>{const b=await abrirBanco();return new Promise((ok,erro)=>f(b,ok,erro))})()])}
+    catch(x){banco=null;if(i||x?.name==='QuotaExceededError')throw x}finally{clearTimeout(k)}
+  }
+}
+const lerVarios=ks=>tentar((b,ok,erro)=>{const t=b.transaction('kv'),r=ks.map(k=>t.objectStore('kv').get(k));t.oncomplete=()=>ok(r.map(x=>x.result));t.onabort=()=>erro(t.error)});
+const ler=k=>lerVarios([k]).then(r=>r[0]);
 let D={exercicios:[],series:[],descanso:null,copiaEm:0,naoTem:[],base:0},fotos={};
-const salvar=()=>gravar([['dados',structuredClone(D)]]).catch(()=>avisar("Couldn't save. Your phone may be out of space."));
+// leu: sem ter lido o que está guardado, nada grava. visto: o que esta aba sabe que está no disco, em texto.
+let leu=false,visto=null;
+const canal=new BroadcastChannel('academia');
+const escrever=f=>tentar((b,ok,erro)=>{
+  if(!leu)throw Error('ainda não leu');
+  const t=b.transaction('kv','readwrite'),fim=f(t.objectStore('kv'));
+  t.oncomplete=()=>{fim?.();canal.postMessage(1);ok()};t.onabort=()=>erro(t.error)});
+// Troca o conteúdo de D sem trocar os objetos: as telas e o Undo seguram referência a eles.
+function adotar(n){
+  const mesmo=(l,ch)=>{const v=new Map(l.map(x=>[ch(x),x]));return x=>{const a=v.get(ch(x));if(!a||a===x)return x;for(const k in a)if(!(k in x))delete a[k];return Object.assign(a,x)}};
+  Object.assign(D,n,{exercicios:n.exercicios.map(mesmo(D.exercicios,e=>e.id)),series:n.series.map(mesmo(D.series,chaveSerie))});
+}
+function conciliar(disco){ // true se veio novidade de outra aba
+  if(!disco||JSON.stringify(disco)===visto)return false;
+  adotar(visto===null?disco:juntar(JSON.parse(visto),D,disco));return true;
+}
+async function salvar(){
+  if(!leu)return carregar();
+  let veio=false;
+  try{
+    await escrever(kv=>{let posto;kv.get('dados').onsuccess=ev=>{veio=conciliar(ev.target.result)||veio;posto=JSON.stringify(D);kv.put(D,'dados')};return()=>visto=posto});
+    if(avisar.falha)$('#aviso').hidden=true;if(veio)redesenhar();
+  }catch(x){avisar(x?.name==='QuotaExceededError'?"Couldn't save. Your phone is out of space.":"Couldn't save. Keep the app open.",salvar,'Try again',true)}
+}
+const gravarTudo=(d,f)=>escrever(kv=>{const posto=JSON.stringify(d);kv.put(d,'dados');kv.put(f,'fotos');return()=>visto=posto});
+async function sincronizar(){
+  if(!leu)return carregar();
+  try{const [d,f]=await lerVarios(['dados','fotos']);if(!d)return;fotos=f||{};const veio=conciliar(d);visto=JSON.stringify(d);if(veio)redesenhar()}catch{} // na próxima gravação tenta outra vez
+}
+canal.onmessage=()=>{if(leu)sincronizar()};
+function redesenhar(){if(puxao||$('#ex .rolo')?.rolando?.())return;desenharLista();if(atual)desenharEx(true)} // com o dedo na tela, não troca nada
 
 /* ---------- céu ---------- */
 // Preto de verdade, e a luz vem do horizonte: hor junto ao morro, meio acima dele, neon na aurora. au: força da aurora, m: qual serra.
@@ -361,44 +439,57 @@ void main(){
   bool ag=y<H;float f=H-y;
   if(ag){x+=(no(vec2(x*7.,1./(f+.03)*2.2-t*.9))-.5)*(.02+f*.3);y=H+f*2.6;px*=2.6;}
   float k=(y-H)/(1.-H);
-  vec3 c=h*exp(-k*17.)*.95+q*exp(-k*6.6)*.8;
-  // cortinas da aurora: base nítida, raios verticais que correm, some para cima
-  for(int j=0;j<3;j++){float fj=float(j),w=fb(vec2(x*1.1+fj*3.7-t*.045,t*.05+fj)),b=.13+fj*.17+w*.42+.035*sin(x*4.+t*.35+fj*2.);
-    float e=k-b,ray=no(vec2(x*34.+w*22.+fj*9.,t*.5+fj*3.))*.6+no(vec2(x*90.+w*40.,t*.8))*.4;
+  // as serras primeiro: o que elas tapam não precisa de céu. Nada passa de .21 acima do horizonte
+  float r1=0.,r2=0.,a1=0.,a2=0.;bool perto=y-H<.21+px*14.;
+  if(perto){r1=.02+.2*pow(serra(x*.95,m),2.1);r2=.005+.075*serra(x*2.2+4.,m+2.3);a1=smoothstep(px,-px,y-H-r1);a2=smoothstep(px,-px,y-H-r2);}
+  vec3 c=vec3(0);
+  if(max(a1,a2)<1.){
+  c=h*exp(-k*17.)*.95+q*exp(-k*6.6)*.8;
+  // cortinas da aurora: base nítida, raios verticais que correm, some para cima. Só calcula onde alguma aparece
+  for(int j=0;j<3;j++){float fj=float(j);if(k<.02+fj*.17)break;
+    float vis=smoothstep(.4,.78,no(vec2(x*1.3+fj*5.-t*.08,t*.07+fj*2.)));if(vis<=0.)continue;
+    float w=fb(vec2(x*1.1+fj*3.7-t*.045,t*.05+fj)),b=.13+fj*.17+w*.42+.035*sin(x*4.+t*.35+fj*2.);
+    float e=k-b;if(e<-.075)continue;float ray=no(vec2(x*34.+w*22.+fj*9.,t*.5+fj*3.))*.6+no(vec2(x*90.+w*40.,t*.8))*.4;
     float br=e>0.?exp(-e*(5.+9.*(1.-ray))):exp(e*95.);
-    float vis=smoothstep(.4,.78,no(vec2(x*1.3+fj*5.-t*.08,t*.07+fj*2.)));
     c+=mix(n,h,.35*exp(-max(e,0.)*22.))*br*(.25+1.05*ray)*vis*au*(1.-fj*.28);}
   // estrelas
   {vec2 e=gl_FragCoord.xy/(r.y/150.),g=floor(e);float a=hs(g);vec2 pt=vec2(hs(g+3.1),hs(g+7.7))*.7+.15;
    if(!ag&&a>.93)c+=smoothstep(.13+.1*step(.988,a),.0,length(fract(e)-pt))*smoothstep(.1,.5,k)*(.45+.55*sin(t*(1.+a)+a*300.))*vec3(.9,.95,1.)*(.5+step(.988,a));}
   // sol: disco nítido
   vec2 sp=vec2(.5,H+(1.-H)*(s*.86-.06)),dv=vec2((uv.x-sp.x)*ar,y-sp.y);float ds=length(dv);
-  c+=h*exp(-ds*12.)*.7+q*exp(-ds*5.)*.25;c=mix(c,mix(h,vec3(1),.12+.5*smoothstep(-.05,.05,dv.y))*2.6,smoothstep(.046+px,.046-px,ds));
+  c+=h*exp(-ds*12.)*.7+q*exp(-ds*5.)*.25;c=mix(c,mix(h,vec3(1),.12+.5*smoothstep(-.05,.05,dv.y))*2.6,smoothstep(.046+px,.046-px,ds));}
   // duas serras: silhueta preta com fio de luz na crista
-  float r1=.02+.2*pow(serra(x*.95,m),2.1),r2=.005+.075*serra(x*2.2+4.,m+2.3);
-  float a1=smoothstep(px,-px,y-H-r1),a2=smoothstep(px,-px,y-H-r2);
-  float face=no(vec2(x*16.+y*60.,y*70.+m));
-  c=mix(c,mix(q*.1,h*.16,face*smoothstep(.0,r1,y-H)),a1);c+=mix(h,n,.5)*exp(-abs(y-H-r1)/px*.55)*.5*step(.5,a1+.5);
-  c=mix(c,q*.025,a2);
+  if(perto){if(a2<1.){float face=a1>0.?no(vec2(x*16.+y*60.,y*70.+m)):0.;
+    c=mix(c,mix(q*.1,h*.16,face*smoothstep(.0,r1,y-H)),a1);c+=mix(h,n,.5)*exp(-abs(y-H-r1)/px*.55)*.5;}
+    c=mix(c,q*.025,a2);}
   if(ag){float br=.8*exp(-f*3.2);c*=br;c+=h*smoothstep(.8,1.,no(vec2(x*9.+t*.25,1./(f+.02)*3.-t*1.6)))*exp(-f*13.)*.22;c+=h*exp(-f*240.)*.35;}
   // luz que segue o dedo e luz que sobe com o botão
   vec2 dt=vec2((uv.x-d.x)*ar,uv.y-d.y);float od=length(dt);
-  c+=mix(n,vec3(1),.2)*(exp(-pow((od-.085)*42.,2.))*.5+exp(-od*17.)*.35)*d.z;
-  c+=mix(n,h,.4)*l*exp(-uv.y*(7.-4.6*l))*(.75+.2*sin(uv.x*9.+t*3.));
+  c+=mix(n,vec3(1),.2)*(exp(-pow((od-.085)*42.,2.))*.5+exp(-od*17.)*.35)*d.z*(1.-min(1.,l*4.));
+  // erguer: a luz nasce no topo do botão e deixa rastro embaixo dele; o resto da tela continua preto
+  float tp=uv.y-d.y-.036;c+=mix(n,h,.45)*l*(1.7-.7*l)*(tp>0.?exp(-tp*30.):exp(tp*(12.-4.*l)))*exp(-pow((uv.x-d.x)*ar*(5.6-2.*l),2.))*1.5;
   float ra=length(vec2((uv.x-.5)*ar,uv.y-.08));c+=mix(n,h,.5)*exp(-pow((ra-o*1.25)*17.,2.))*max(0.,1.-o*.75)*1.2;
   c=mix(c,vec3(dot(c,vec3(.3,.6,.1))),.14);
   if(vd>.5)c=c*(.42+.6*bd)/(1.+c*(1.9-1.5*bd))+mix(h,vec3(1),.5)*bd*bd*(.07+.3*abs(lz));
   c=1.-exp(-c*1.45);c=pow(c,vec3(.78));c=max(c-.012,0.);
   gl_FragColor=vec4(c+(hs(gl_FragCoord.xy)-.5)/255.,1.);}`;
+  // compilar leva até 2 s na primeira vez: corre por fora, a tela abre antes e o céu amanhece quando fica pronto
+  let vivo=false;
   function montar(){
-    const p=gl.createProgram();
+    vivo=false;const p=gl.createProgram(),fora=gl.getExtension('KHR_parallel_shader_compile');
     for(const [k,f] of [[gl.VERTEX_SHADER,VS],[gl.FRAGMENT_SHADER,FS]]){const x=gl.createShader(k);gl.shaderSource(x,f);gl.compileShader(x);gl.attachShader(p,x)}
-    gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))return false;
-    gl.useProgram(p);gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
-    const a=gl.getAttribLocation(p,'a');gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,2,gl.FLOAT,false,0,0);
-    for(const k of ['r','t','s','o','au','m','l','h','q','n','d','V','K'])u[k]=gl.getUniformLocation(p,k);return true;
+    gl.linkProgram(p);
+    const ver=()=>{
+      if(fora&&!gl.isContextLost()&&!gl.getProgramParameter(p,fora.COMPLETION_STATUS_KHR))return setTimeout(ver,40);
+      if(!gl.getProgramParameter(p,gl.LINK_STATUS))return;
+      gl.useProgram(p);gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
+      const a=gl.getAttribLocation(p,'a');gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,2,gl.FLOAT,false,0,0);
+      for(const k of ['r','t','s','o','au','m','l','h','q','n','d','V','K'])u[k]=gl.getUniformLocation(p,k);
+      vivo=true;if(quieto.matches)pintar(0);else c.animate([{opacity:0},{opacity:1}],{duration:500,easing:'ease-out'});
+    };
+    setTimeout(ver,60);
   }
-  if(!montar())return vazio;
+  montar();
   const medir=()=>{c.width=Math.max(2,Math.round(innerWidth*escala));c.height=Math.max(2,Math.round(innerHeight*escala));gl.viewport(0,0,c.width,c.height)};
   c.addEventListener('webglcontextlost',e=>e.preventDefault());c.addEventListener('webglcontextrestored',()=>{montar();medir()});
   addEventListener('resize',()=>{medir();if(quieto.matches)pintar(0)});medir();
@@ -407,12 +498,14 @@ void main(){
   function lentes(){
     cx.fill(0);let i=0;const A=innerHeight,tela=document.getElementById(document.body.dataset.tela==='ex'?'ex':'lista'),L=innerWidth>=900?document.body:tela;
     if(L&&!document.getElementById('gaveta').open)for(const e of L.querySelectorAll(VIDRO)){
+      if(e.matches('.nova b')&&e.getAnimations().length)continue; // voando: a lente chegaria um quadro atrás
       const b=e.getBoundingClientRect();if(!b.width||b.bottom<0||b.top>A)continue;
       cx.set([(b.x+b.width/2)/A,1-(b.y+b.height/2)/A,b.width/2/A,b.height/2/A],i*4);cr[i]=Math.min(b.width/2,b.height/2,e.raio??=(b=>b.endsWith('%')?999:parseFloat(b)||0)(getComputedStyle(e).borderTopLeftRadius))/A;if(++i>15)break;
     }
     gl.uniform4fv(u.V,cx);gl.uniform1fv(u.K,cr);
   }
   function pintar(ms){
+    if(!vivo)return;
     lentes();
     gl.uniform2f(u.r,c.width,c.height);gl.uniform1f(u.t,quieto.matches?20:ms/1000%3600);gl.uniform1f(u.s,sol);gl.uniform1f(u.o,onda);gl.uniform1f(u.l,puxa);gl.uniform1f(u.au,v[9]);gl.uniform1f(u.m,v[10]);
     ['h','q','n'].forEach((k,j)=>gl.uniform3f(u[k],v[j*3],v[j*3+1],v[j*3+2]));gl.uniform3f(u.d,...dedo);
@@ -477,31 +570,31 @@ const conhecido=n=>D.exercicios.some(e=>e.nome===n)||D.naoTem.includes(n);
 const aConfirmar=()=>CATALOGO.filter(c=>c[4]==='p'&&!conhecido(c[0])&&(filtro==='Todos'||c[1]===filtro));
 let serieId=0;
 function criar(nome,grupo,tipo){
-  nome=emIngles(nome);
+  nome=emIngles(nome,false);
   const t=TIPOS[tipo],e={id:'e'+Date.now().toString(36)+(serieId++).toString(36),nome,grupo,tipo,passo:t.passo,peso:tipo==='corpo'?0:t.passo,series:3,min:8,max:12,descanso:90};
   if(tipo!=='corpo')e.semPeso=true; // até ele escolher, a tela não inventa um número
   D.exercicios.push(e);return e;
 }
 const larga=matchMedia('(min-width:900px)');
-let filtro='Todos',atual=null,reps=0,listaY=0;
+let filtro='Todos',atual=null,reps=0,mexeu=false,listaY=0; // mexeu: ele acertou as reps à mão
 const achar=id=>D.exercicios.find(e=>e.id===id);
 const ativos=()=>D.exercicios.filter(e=>!e.arquivado);
 const falta=()=>D.descanso?Math.ceil((D.descanso.ate-Date.now())/1000):0;
 
-function avisar(txt,desfazer){
-  const a=$('#aviso');clearTimeout(avisar.t);
+function avisar(txt,desfazer,rotulo='Undo',falha=false){
+  const a=$('#aviso');clearTimeout(avisar.t);avisar.falha=falha;
   // a gaveta cobre a página inteira; o aviso precisa morar dentro dela para ser visto
   ($('#gaveta').open?$('#gaveta'):document.body).append(a);
-  a.innerHTML=`<span>${esc(txt)}</span>${desfazer?'<button>Undo</button>':''}`;a.hidden=false;
+  a.innerHTML=`<span>${esc(txt)}</span>${desfazer?`<button>${rotulo}</button>`:''}`;a.hidden=false;
   if(desfazer)a.querySelector('button').onclick=()=>{a.hidden=true;desfazer()};
-  avisar.t=setTimeout(()=>a.hidden=true,6000);
+  if(!falha)avisar.t=setTimeout(()=>a.hidden=true,6000); // falha fica até resolver
 }
 function desenharLista(){
   const todos=ativos(),agora=Date.now(),l=$('#lista'),y=l.scrollTop,um=filtro!=='Todos';
   vestir(l,um?filtro:null);
   if(!atual)Ceu.sol(um?.1:.12);
   Ceu.ir(atual?achar(atual)?.grupo||null:um?filtro:null);
-  const ultimo=g=>{const t=Math.max(0,...D.series.filter(s=>achar(s.ex)?.grupo===g).map(s=>s.t));return t?`<small>${haDias(t,agora)}</small>`:''};
+  const ultimo=g=>{const t=Math.max(0,...D.series.filter(s=>achar(s.ex)?.grupo===g).map(s=>s.t));return t?`<small>${quando(t,agora)}</small>`:''};
   const parte=(g,x,fim)=>`<button class="parte" style="${cor(g)};${x}" aria-label="${PARTES[g].nome}" ${um?`aria-pressed="${g===filtro}"`:''} data-a="filtro" data-v="${g}">${escultura(g,g!==filtro)}${fim}</button>`;
   let h=um?`<div class="heroi ${PARTES[filtro].nome.length>7?'longo':''}"><button class="ic" data-a="casa" aria-label="All body parts">${ic('volta')}</button><h1>${PARTES[filtro].nome}</h1>${escultura(filtro,true)}</div><div class="partes">${GRUPOS.map(g=>parte(g,'','')).join('')}</div>`
     :`<div class="mundo">${GRUPOS.map((g,i)=>parte(g,`--s:${[3.4,4.3,3.9,3.2,4.6,3.7][i]}s`,`<span class="nm">${PARTES[g].nome}${ultimo(g)}</span>`)).join('')}</div>`;
@@ -509,14 +602,14 @@ function desenharLista(){
     const es=todos.filter(e=>e.grupo===g);
     if(!es.length){h+='<p style="margin:20px 4px">Nothing here yet.</p>';continue}
     h+=`<section style="${cor(g)}">`+es.map((e,i)=>{
-      const u=sessoes(e,D.series)[0],hoje=u&&diaDe(u[0].t)===diaDe(agora);
-      const sub=!u?TIPOS[e.tipo].nome:hoje?`Today, ${u.length} of ${e.series} sets`:`${u.map(s=>s.reps).join(', ')} reps, ${haDias(u[0].t,agora)}`;
+      const u=sessoes(e,D.series)[0],hoje=u&&treinoDe(u[0].t)===treinoDe(agora);
+      const sub=!u?TIPOS[e.tipo].nome:hoje?`Today, ${u.length} of ${e.series} sets`:`${u.map(s=>s.reps).join(', ')} reps, ${quando(u[0].t,agora)}`;
       const sg=sugestao(e,D.series);
-      const p=e.semPeso?'<span class="def">Set weight</span>':e.tipo==='placa'?`<small>plate</small> ${e.peso}`:e.tipo==='corpo'&&!e.peso?'<small>bodyweight</small>':`${num(e.peso)} <small>kg</small>`;
+      const p=e.semPeso?'<span class="def">Weight?</span>':e.tipo==='placa'?`<small>plate</small> ${e.peso}`:e.tipo==='corpo'&&!e.peso?'<small>bodyweight</small>':`${num(e.peso)} <small>kg</small>`;
       return `<button class="item" style="--i:${i}" data-a="abrir" data-v="${e.id}" aria-current="${larga.matches&&e.id===atual}">${foto(e)}<span><b>${esc(e.nome)}</b><span class="mut p">${sub}</span></span><span class="kg">${p}${e.semPeso?'':sg!==null?'<i class="sobe">go heavier</i>':e.tipo==='halter'?'<i>each hand</i>':''}</span></button>`}).join('')+'</section>';
   }
   const pend=um?aConfirmar().length:0;
-  if(pend)h+=`<button class="falta" data-a="confirmar"><span>Is it at your gym?</span><b>${pend}</b></button>`;
+  if(pend)h+=`<button class="falta" data-a="confirmar"><span>Does your gym have these?</span><b>${pend}</b></button>`;
   if(D.series.length>20&&agora-D.copiaEm>864e5*14)h+=`<p class="mut p">${D.copiaEm?'Last backup '+haDias(D.copiaEm,agora):'No backup yet'}. Lose the phone, lose your weights.</p><button class="bt" data-a="exportar">Save a backup</button>`;
   const f=falta(),ed=D.descanso&&achar(D.descanso.ex);
   h+=`<div class="barra">${f>0&&ed&&!larga.matches?`<button class="volta" style="${cor(ed.grupo)}" data-a="abrir" data-v="${ed.id}"><span>${esc(ed.nome)}</span><b data-t>${relogio(f)}</b></button>`:''}<div class="dupla"><button class="bt pri" data-a="novo">${ic('camera',26)}Add machine</button><button class="ic" data-a="copia" aria-label="Backup and archive">${ic('copia')}</button></div></div>`;
@@ -526,17 +619,17 @@ function desenharEx(manterReps){
   const e=achar(atual),el=$('#ex');
   if(!e||e.arquivado){atual=null;document.body.dataset.tela='lista';el.innerHTML='';return}
   vestir(el,e.grupo);vestir(gav,e.grupo);
-  const agora=Date.now(),ss=sessoes(e,D.series),hoje=ss[0]&&diaDe(ss[0][0].t)===diaDe(agora)?ss[0]:[];
+  const agora=Date.now(),ss=sessoes(e,D.series),hoje=ss[0]&&treinoDe(ss[0][0].t)===treinoDe(agora)?ss[0]:[];
   const ant=hoje.length?ss.slice(1):ss,t=TIPOS[e.tipo],sg=sugestao(e,D.series);
-  if(!manterReps)reps=repsPrevistas(e,D.series,agora);
+  if(!manterReps){reps=repsPrevistas(e,D.series,agora);mexeu=false}
   const vs=valores(e),n=Math.max(e.series,hoje.length);
   el.innerHTML=`<div class="cab"><button class="ic voltar" data-a="voltar" aria-label="Back">${ic('volta')}</button><h2 class="${e.nome.length>20?'g':''}">${esc(e.nome)}</h2>${foto(e)}<button class="ic" data-a="ajustes" aria-label="Exercise settings">${ic('ajuste')}</button></div>
   <div class="palco"><div class="pilha" aria-hidden="true"><div class="rolo" tabindex="-1">${vs.map((v,i)=>`<div class="pl" data-a="placa" data-v="${i}"><span>${num(v)}</span></div>`).join('')}</div><div class="pino"></div></div>
   <div class="lado"><div class="peso" aria-live="polite"></div><div class="mut p">${t.un} ${t.conta}</div><div class="mm"><button data-a="menos" aria-label="Less weight">${ic('menos')}</button><button data-a="mais" aria-label="More weight">${ic('mais')}</button></div>
-  <div class="p mut">${ant[0]?`${ant[0].map(s=>s.reps).join(', ')} at ${comPeso(e,ant[0][ant[0].length-1].kg)}, ${haDias(ant[0][0].t,agora)}`:`${e.min} to ${e.max} reps`}</div></div></div>
+  <div class="p mut">${ant[0]?`${ant[0].map(s=>s.reps).join(', ')} at ${comPeso(e,ant[0][ant[0].length-1].kg)}, ${quando(ant[0][0].t,agora)}`:`${e.min} to ${e.max} reps`}</div></div></div>
   ${sg!==null?`<button class="sobe-peso" data-a="subir" data-v="${sg}"><div>Go up to ${comPeso(e,sg)}<span>You hit ${e.max}+ reps on every set</span></div>${ic('mais')}</button>`:''}
-  <div class="series">${Array.from({length:n},(_,i)=>{const s=hoje[i];return s?`<button class="sr ok ${Date.now()-s.t<400?'nova':''}" data-a="tirar" data-v="${s.t}" aria-label="Remove set ${i+1}"><b>${s.reps}</b><span>${comPeso(e,s.kg)}</span></button>`:`<div class="sr ${i===hoje.length?'agora':''}"><b>${i+1}</b><span>set</span></div>`}).join('')}</div>
-  ${ant.length?`<div class="hist"><h3>Before</h3>${ant.slice(0,8).map(l=>`<div><span class="mut">${haDias(l[0].t,agora)}</span><span>${l.map(s=>s.reps).join(', ')}</span><strong>${comPeso(e,Math.max(...l.map(s=>s.kg)))}</strong></div>`).join('')}</div>`:''}
+  <div class="series">${Array.from({length:n},(_,i)=>{const s=hoje[i];return s?`<button class="sr ok ${Date.now()-s.t<400?'nova':''}" data-a="tirar" data-v="${s.t}" aria-label="Remove set ${i+1}"><b>${s.reps}</b><span>${comPeso(e,s.kg)}</span></button>`:i===hoje.length?`<button class="sr agora" data-a="feita" aria-label="Set ${i+1} done"><b>${i+1}</b><span>tap</span></button>`:`<div class="sr"><b>${i+1}</b><span>set</span></div>`}).join('')}</div>
+  ${ant.length?`<div class="hist"><h3>Before</h3>${ant.slice(0,8).map(l=>`<div><span class="mut">${quando(l[0].t,agora)}</span><span>${l.map(s=>s.reps).join(', ')}</span><strong>${comPeso(e,Math.max(...l.map(s=>s.kg)))}</strong></div>`).join('')}</div>`:''}
   <div class="barra" id="acao"></div>`;
   mostrarPeso(e);desenharAcao();ligarRolo(e,vs);
 }
@@ -556,7 +649,7 @@ function mostrarPeso(e){
 }
 function desenharAcao(){
   const e=achar(atual),b=$('#acao');if(!e||!b)return;
-  const f=falta(),hoje=D.series.filter(s=>s.ex===e.id&&diaDe(s.t)===diaDe(Date.now())).length,resta=e.series-hoje;
+  const f=falta(),hoje=D.series.filter(s=>s.ex===e.id&&treinoDe(s.t)===treinoDe(Date.now())).length,resta=e.series-hoje;
   if(f>0&&D.descanso.ex===e.id){
     b.innerHTML=`<p class="dica">${resta>0?`Rest. ${resta} ${resta===1?'set':'sets'} to go, ${e.min} to ${e.max} reps`:'All sets done. Rest, then the next one'}</p><div class="desc ${Date.now()-(A.ult||0)<400?'abre':''}" style="--p:${Math.min(1,f/D.descanso.total)}"><div class="t" data-t role="timer">${relogio(f)}</div><button class="bt" data-a="mais15">+15 s</button><button class="bt" data-a="pular">Skip</button></div>`;
     tique();return;
@@ -568,17 +661,26 @@ function ligarRolo(e,vs){
   const r=$('#ex .rolo'),alt=36,ir=i=>r.scrollTop=i*alt;
   r.style.paddingBlock=(r.clientHeight-alt)/2+'px';
   ir(vs.indexOf(e.peso));
-  let dedo=false,espera;r.soltar=()=>dedo=true;
+  // dedo: a pilha anda pela mão dele, e o peso é o de onde ela parar. Sem dedo, quem rola é o código e o peso já está certo.
+  let dedo=false,espera=0,voltas=0;
+  const parar=()=>{
+    if(!r.isConnected)return void registrarPendente(); // a tela foi refeita no meio do embalo
+    if(Math.abs(r.scrollTop-Math.round(r.scrollTop/alt)*alt)>1.5&&voltas++<8){espera=setTimeout(parar,260);return} // entre duas placas: ainda vai encaixar
+    espera=voltas=0;if(dedo)salvar();dedo=false;if(!registrarPendente()){desenharEx(mexeu);desenharLista()}
+  };
+  const contar=()=>{clearTimeout(espera);espera=setTimeout(parar,260)};
+  r.rolando=()=>dedo&&espera>0;
+  r.levar=i=>{dedo=false;contar();r.scrollTo({top:i*alt,behavior:'smooth'})};
   for(const ev of ['pointerdown','touchstart','wheel'])r.addEventListener(ev,()=>dedo=true,{passive:true});
   r.addEventListener('scroll',()=>{
-    if(!dedo)return; // rolagem feita pelo código não muda peso
+    if(!dedo){if(espera)contar();return}
     const v=vs[Math.max(0,Math.min(vs.length-1,Math.round(r.scrollTop/alt)))];
     if(v!==e.peso||e.semPeso){if(e.semPeso)$('#aviso').hidden=true;e.peso=v;delete e.semPeso;mostrarPeso(e)}
-    clearTimeout(espera);espera=setTimeout(()=>{salvar();dedo=false;if(atual===e.id)desenharEx();desenharLista()},260);
+    contar();
   },{passive:true});
 }
-function mudarPeso(e,v){$('#aviso').hidden=true;e.peso=v;delete e.semPeso;salvar();desenharEx();desenharLista()}
-function abrir(id){if(document.body.dataset.tela!=='ex')listaY=scrollY;atual=id;if(document.body.dataset.tela!=='ex'&&!larga.matches)history.pushState({ex:id,g:filtro==='Todos'?null:filtro},'');document.body.dataset.tela='ex';desenharEx();desenharLista();scrollTo(0,0);acordado()}
+function mudarPeso(e,v){$('#aviso').hidden=true;e.peso=v;delete e.semPeso;salvar();desenharEx(mexeu);desenharLista()}
+function abrir(id){registrarPendente();if(document.body.dataset.tela!=='ex')listaY=scrollY;atual=id;if(document.body.dataset.tela!=='ex'&&!larga.matches)history.pushState({ex:id,g:filtro==='Todos'?null:filtro},'');document.body.dataset.tela='ex';desenharEx();desenharLista();scrollTo(0,0);acordado()}
 
 /* ---------- descanso ---------- */
 let som,trava;
@@ -590,6 +692,7 @@ function apitar(){
 }
 function tique(){
   if(!D.descanso)return;
+  if(falta()>D.descanso.total)D.descanso.ate=Date.now()+D.descanso.total*1000; // o relógio do aparelho voltou
   const f=falta();
   // conta pelo relógio, não por contador: a tela apagada não atrasa
   if(f<=0){const recente=f>-3;D.descanso=null;salvar();if(recente){apitar();Ceu.onda()}if(achar(atual))luz(achar(atual));desenharAcao();desenharLista();return}
@@ -598,7 +701,7 @@ function tique(){
   $('.desc')?.style.setProperty('--p',Math.min(1,(D.descanso.ate-Date.now())/1000/D.descanso.total));
 }
 setInterval(tique,250);
-document.addEventListener('visibilitychange',()=>{if(!document.hidden){tique();if(atual)acordado();if(!$('#gaveta').open){desenharLista();if(atual)desenharEx(true)}}});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){sincronizar();if(!leu)return;tique();if(atual)acordado();if(!$('#gaveta').open){desenharLista();if(atual)desenharEx(true)}}});
 
 /* ---------- gavetas ---------- */
 const gav=$('#gaveta');
@@ -612,16 +715,19 @@ function desenharNovo(){
   const b=semAcento(novo.nome),acha=CATALOGO.filter(c=>(!novo.grupo||c[1]===novo.grupo)&&(!b||semAcento(c[0]+' '+c[3]+' '+c[5]).includes(b))&&c[0]!==novo.nome);
   $('#novo-g').innerHTML=chips('n-grupo',GRUPOS.map(g=>[g,PARTES[g].nome]),novo.grupo);
   $('#novo-t').innerHTML=chips('n-tipo',Object.entries(TIPOS).map(([k,t])=>[k,t.nome]),novo.tipo);
-  $('#novo-c').innerHTML=acha.length&&!CATALOGO.some(c=>c[0]===novo.nome)?`<h3>Is it one of these?</h3><div class="cat">${acha.map(c=>`<button data-a="n-cat" data-v="${CATALOGO.indexOf(c)}"><b>${c[0]}</b><span class="mut p">${c[3]}</span></button>`).join('')}</div>`:'';
+  $('#novo-c').innerHTML=acha.length&&!CATALOGO.some(c=>c[0]===novo.nome)?`<h3>Is it one of these?</h3><div class="cat">${acha.map(c=>`<button data-a="n-cat" data-v="${CATALOGO.indexOf(c)}"><b>${c[0]}</b><span class="mut p">${ativos().some(e=>e.nome===c[0])?'On your list. ':''}${c[3]}</span></button>`).join('')}</div>`:'';
+  $(b?'#novo-n':'#novo-t').after($('#novo-c')); // digitando, o teclado cobre o fim da gaveta: a resposta fica colada no campo
   $('#novo-f').innerHTML=botaoFoto(novo.foto,novo.foto?'Change photo':'Take a photo of it');
   $('#novo-ok').textContent=novo.grupo?'Add':'Pick a body part';$('#novo-ok').disabled=!novo.grupo;
 }
+// Nome do catálogo é um só; nome inventado pode repetir em outra parte do corpo.
+const jaTem=(n,g)=>D.exercicios.find(e=>semAcento(e.nome)===semAcento(n)&&(e.grupo===g||CATALOGO.some(c=>c[0]===n)));
 function gavNovo(){
   novo={nome:'',grupo:filtro==='Todos'?'':filtro,tipo:'maquina',foto:''};
-  abrirGav(cabGav('New machine')+`<div id="novo-f"></div><h3>Body part</h3><div id="novo-g"></div><h3><label for="novo-n">Name, if you know it</label></h3><input class="campo" id="novo-n" autocomplete="off" placeholder="Name or movement: pull, push"><h3>How the weight counts</h3><div id="novo-t"></div><div id="novo-c"></div><div class="fim"><button class="bt pri" id="novo-ok" data-a="n-ok"></button></div>`);
+  abrirGav(cabGav('New machine')+`<div id="novo-f"></div><h3>Body part</h3><div id="novo-g"></div><h3><label for="novo-n">Name, if you know it</label></h3><input class="campo" id="novo-n" autocomplete="off" placeholder="Name or movement: pull, push"><h3>What kind is it?</h3><div id="novo-t"></div><div id="novo-c"></div><div class="fim"><button class="bt pri" id="novo-ok" data-a="n-ok"></button></div>`);
   $('#novo-n').oninput=ev=>{
     novo.nome=ev.target.value;
-    const c=CATALOGO.find(c=>c[0]===emIngles(novo.nome));
+    const c=CATALOGO.find(c=>c[0]===emIngles(novo.nome,false));
     if(c)Object.assign(novo,{grupo:c[1],tipo:c[2]}); // digitou o nome inteiro: já sabemos o resto
     desenharNovo()};
   desenharNovo();
@@ -632,7 +738,7 @@ function gavAjustes(){
   abrirGav(cabGav('Settings')+`${fotos[e.id]?`<img alt="Photo of the machine" src="${fotos[e.id]}" style="width:100%;max-height:46vh;object-fit:contain;border-radius:28px;background:var(--surf)">`:''}${botaoFoto(fotos[e.id],fotos[e.id]?'Change photo':'Take a photo of it')}
   <h3><label for="aj-n">Name</label></h3><input class="campo" id="aj-n" autocomplete="off" value="${esc(e.nome)}">
   <h3>Body part</h3>${chips('aj-grupo',GRUPOS.map(g=>[g,PARTES[g].nome]),e.grupo)}
-  <h3>How the weight counts</h3>${chips('aj-tipo',Object.entries(TIPOS).map(([k,t])=>[k,t.nome]),e.tipo)}
+  <h3>What kind is it?</h3>${chips('aj-tipo',Object.entries(TIPOS).map(([k,t])=>[k,t.nome]),e.tipo)}
   <h3>Weight goes up by</h3>${chips('aj-passo',[1,2,2.5,5,10].map(p=>[String(p),num(p)]),String(e.passo))}
   <h3>Goal</h3>${passos('Sets','series',e.series)}${passos('Reps, from','min',e.min)}${passos('Reps, up to','max',e.max)}${passos('Rest','descanso',relogio(e.descanso))}
   <div class="fim" style="position:static"><button class="bt" data-a="arquivar">Archive exercise</button></div>`);
@@ -658,7 +764,10 @@ async function reduzir(arq){
   c.width=Math.round(b.width*k);c.height=Math.round(b.height*k);c.getContext('2d').drawImage(b,0,0,c.width,c.height);
   return c.toDataURL('image/jpeg',.78);
 }
-async function guardarFoto(id,f){fotos[id]=f;await gravar([['fotos',fotos]]).catch(()=>avisar("Couldn't save the photo."))}
+async function guardarFoto(id,f){
+  fotos[id]=f;
+  await escrever(kv=>{kv.get('fotos').onsuccess=ev=>kv.put(fotos={...ev.target.result,[id]:f},'fotos')}).catch(()=>avisar("Couldn't save the photo."));
+}
 async function exportar(){
   const txt=JSON.stringify({app:'academia',versao:1,em:new Date().toISOString(),dados:D,fotos});
   const arq=new File([txt],`gym-${diaDe(Date.now())}.json`,{type:'application/json'});
@@ -670,10 +779,10 @@ async function exportar(){
 }
 async function importar(arq){
   let c;try{c=JSON.parse(await arq.text())}catch{}
-  if(!copiaValida(c))return avisar('This file is not a backup from here.');
+  if(!copiaValida(c))return avisar('This file is not a backup of this app.');
   const antes=[D,fotos];
-  const por=async(d,f)=>{D=d;fotos=f;atual=null;document.body.dataset.tela='lista';$('#ex').innerHTML='';await gravar([['dados',structuredClone(D)],['fotos',fotos]]);gav.close();desenharLista()};
-  try{await por(traduzir({exercicios:c.dados.exercicios,series:c.dados.series,descanso:null,copiaEm:Date.now(),base:1,naoTem:Array.isArray(c.dados.naoTem)?c.dados.naoTem.filter(n=>typeof n==='string'):[]}),c.fotos||{});avisar(`${ativos().length} exercises restored.`,()=>por(...antes))}
+  const por=async(d,f)=>{pendente=false;D=d;fotos=f;atual=null;document.body.dataset.tela='lista';$('#ex').innerHTML='';await gravarTudo(D,fotos);gav.close();desenharLista()};
+  try{await por(traduzir({nomes:c.dados.nomes,exercicios:c.dados.exercicios,series:c.dados.series,descanso:null,copiaEm:Date.now(),base:1,naoTem:Array.isArray(c.dados.naoTem)?c.dados.naoTem.filter(n=>typeof n==='string'):[]},c.fotos||{}),c.fotos||{});avisar(`${ativos().length} exercises restored.`,()=>por(...antes))}
   catch{[D,fotos]=antes;avisar("Couldn't save the backup here.")}
 }
 
@@ -681,6 +790,15 @@ async function importar(arq){
 const LIM={series:[1,10,1],min:[1,50,1],max:[1,50,1],descanso:[15,600,15]};
 // a escultura tocada viaja até o lugar novo; navegador sem esse recurso só troca
 const trocar=f=>document.startViewTransition&&!calmo.matches?document.startViewTransition(f):f();
+let pendente=false;
+function registrarPendente(){if(!pendente)return false;pendente=false;const e=achar(atual);if(e)registrar(e);return !!e}
+function registrar(e){
+  let t=Date.now();while(D.series.some(s=>s.t===t))t++; // a hora é a identidade da série
+  D.series.push({ex:e.id,kg:e.peso,reps,t});D.descanso={ex:e.id,ate:Date.now()+e.descanso*1000,total:e.descanso};
+  salvar();desenharEx();desenharLista();
+  $('.pilha').classList.add('sobe');Ceu.onda();
+  if(!calmo.matches){const b=document.createElement('i');b.className='borda';b.style.cssText=cor(e.grupo);b.onanimationend=()=>b.remove();document.body.append(b)}
+}
 const A={
   filtro(v){
     if(v===filtro)return;
@@ -689,34 +807,33 @@ const A={
   },
   casa(){if(history.state?.g&&!larga.matches){A.anima=true;return history.back()}trocar(()=>{filtro='Todos';desenharLista();scrollTo(0,0)})},
   confirmar:gavConfirmar,
-  placa:v=>{const r=$('#ex .rolo');r.soltar();r.scrollTo({top:v*36,behavior:'smooth'});if(Math.round(r.scrollTop/36)===+v)mudarPeso(achar(atual),valores(achar(atual))[v])},
+  placa:v=>{const e=achar(atual);$('#aviso').hidden=true;e.peso=valores(e)[v];delete e.semPeso;salvar();mostrarPeso(e);$('#ex .rolo').levar(v)},
   tem:v=>{const c=CATALOGO[v],e=criar(c[0],c[1],c[2]);salvar();gavConfirmar();desenharLista();avisar(`${c[0]} is on your list.`,()=>{D.exercicios=D.exercicios.filter(x=>x!==e);salvar();desenharLista();if(gav.open)gavConfirmar()})},
-  'nao-tem':v=>{const n=CATALOGO[v][0];D.naoTem.push(n);salvar();gavConfirmar();desenharLista();avisar(`${n} is out.`,()=>{D.naoTem=D.naoTem.filter(x=>x!==n);salvar();desenharLista();if(gav.open)gavConfirmar()})},abrir,novo:gavNovo,copia:gavCopia,exportar,ajustes:gavAjustes,fechar:()=>gav.close(),
+  'nao-tem':v=>{const n=CATALOGO[v][0];D.naoTem.push(n);salvar();gavConfirmar();desenharLista();avisar(`${n} is off this list.`,()=>{D.naoTem=D.naoTem.filter(x=>x!==n);salvar();desenharLista();if(gav.open)gavConfirmar()})},abrir,novo:gavNovo,copia:gavCopia,exportar,ajustes:gavAjustes,fechar:()=>gav.close(),
   voltar:()=>history.state?.ex?history.back():fecharEx(),
   menos:()=>{const e=achar(atual),v=valores(e).filter(x=>x<e.peso).pop();if(v!==undefined)mudarPeso(e,v);else if(e.semPeso)mudarPeso(e,e.peso)},
   mais:()=>{const e=achar(atual),v=valores(e).find(x=>x>e.peso);if(v!==undefined)mudarPeso(e,v)},
   subir:v=>{const e=achar(atual),a=e.peso;mudarPeso(e,+v);avisar(`Now it's ${comPeso(e,+v)}.`,()=>mudarPeso(e,a))},
-  'r-':()=>{reps=Math.max(1,reps-1);desenharAcao()},'r+':()=>{reps=Math.min(99,reps+1);desenharAcao()},
+  'r-':()=>{mexeu=true;reps=Math.max(1,reps-1);desenharAcao()},'r+':()=>{mexeu=true;reps=Math.min(99,reps+1);desenharAcao()},
   feita(){
-    const e=achar(atual),t=Date.now();if(e.semPeso)return avisar('First drag the stack to your weight.');if(t-(A.ult||0)<600)return;A.ult=t; // toque duplo não vira duas séries
+    const e=achar(atual),t=Date.now();if(e.semPeso)return avisar('Pick a weight first.');if(Math.abs(t-(A.ult||0))<600)return;A.ult=t; // toque duplo não vira duas séries; abs: o relógio pode voltar
     prepararSom();acordado();
-    D.series.push({ex:e.id,kg:e.peso,reps,t});D.descanso={ex:e.id,ate:t+e.descanso*1000,total:e.descanso};
-    salvar();desenharEx();desenharLista();
-    $('.pilha').classList.add('sobe');Ceu.onda();
-    if(!calmo.matches){const b=document.createElement('i');b.className='borda';b.style.cssText=cor(e.grupo);b.onanimationend=()=>b.remove();document.body.append(b)}
+    if($('#ex .rolo').rolando())pendente=true;else registrar(e); // pilha no embalo: registra quando ela parar, no peso escolhido
   },
   tirar:v=>{const s=D.series.find(x=>x.t===+v&&x.ex===atual),d=D.descanso;if(!s)return;D.series=D.series.filter(x=>x!==s);D.descanso=null;salvar();desenharEx();desenharLista();avisar('Set removed.',()=>{D.series.push(s);D.descanso=d;salvar();desenharEx();desenharLista()})},
   mais15:()=>{if(!D.descanso)return;D.descanso.ate+=15e3;D.descanso.total=Math.max(D.descanso.total,falta());salvar();tique()},
   pular:()=>{D.descanso=null;salvar();luz(achar(atual));desenharAcao();desenharLista()},
   'n-grupo':v=>{novo.grupo=v;desenharNovo()},'n-tipo':v=>{novo.tipo=v;desenharNovo()},
-  'n-cat':v=>{const c=CATALOGO[v];Object.assign(novo,{nome:c[0],grupo:c[1],tipo:c[2]});$('#novo-n').value=c[0];desenharNovo();gav.scrollTop=0},
+  'n-cat':v=>{const c=CATALOGO[v];Object.assign(novo,{nome:c[0],grupo:c[1],tipo:c[2]});return A['n-ok']()},
   async 'n-ok'(){
-    if(!novo.grupo)return;
-    const n=ativos().filter(e=>e.grupo===novo.grupo).length+1,{id}=criar(novo.nome.trim()||`${PARTES[novo.grupo].nome} machine ${n}`,novo.grupo,novo.tipo);
-    if(novo.foto)await guardarFoto(id,novo.foto);
+    if(!novo.grupo||novo.id)return; // já adicionado: segundo toque
+    let nome=emIngles(novo.nome.trim(),false);
+    if(!nome){let n=1;while(D.exercicios.some(e=>e.nome===`${PARTES[novo.grupo].nome} machine ${n}`))n++;nome=`${PARTES[novo.grupo].nome} machine ${n}`}
+    const tinha=jaTem(nome,novo.grupo),e=tinha||criar(nome,novo.grupo,novo.tipo);delete e.arquivado;novo.id=e.id;
+    if(novo.foto&&!fotos[e.id])await guardarFoto(e.id,novo.foto);
     await salvar();gav.close();
-    if(!larga.matches&&filtro!==novo.grupo)history[filtro==='Todos'?'pushState':'replaceState']({g:novo.grupo},''); // voltar cai na lista onde ele entrou
-    filtro=novo.grupo;abrir(id);navigator.storage?.persist?.();
+    if(!larga.matches&&filtro!==e.grupo)history[filtro==='Todos'?'pushState':'replaceState']({g:e.grupo},''); // voltar cai na lista onde ele entrou
+    filtro=e.grupo;abrir(e.id);if(tinha)avisar('It was already on your list.');navigator.storage?.persist?.();
   },
   'aj-grupo':v=>{achar(atual).grupo=v;salvar();gavAjustes()},
   'aj-tipo':v=>{const e=achar(atual);e.tipo=v;e.passo=TIPOS[v].passo;salvar();gavAjustes()},
@@ -725,6 +842,7 @@ const A={
   arquivar(){const e=achar(atual);e.arquivado=true;salvar();voltarTudo();avisar(`${e.nome} archived.`,()=>{e.arquivado=false;salvar();desenharLista()})},
   desarquivar:v=>{achar(v).arquivado=false;salvar();gavCopia()}};
 function fecharEx(){
+  registrarPendente();
   atual=null;document.body.dataset.tela='lista';$('#ex').innerHTML='';desenharLista();scrollTo(0,listaY);trava?.release?.().catch(()=>{});trava=null;
   const e=larga.matches&&(ativos().find(e=>e.grupo===filtro)||ativos()[0]);if(e)abrir(e.id); // no computador o lado direito nunca fica vazio
 }
@@ -735,7 +853,7 @@ function seguir(st){
   const f=st?.g||'Todos';if(f!==filtro)listaY=0;filtro=f;
   const e=st?.ex&&achar(st.ex);if(e&&!e.arquivado){document.body.dataset.tela='ex';abrir(e.id)}else fecharEx();
 }
-addEventListener('popstate',()=>{if(gav.open)gav.close();A.anima?trocar(()=>seguir(history.state)):seguir(history.state);A.anima=false});
+addEventListener('popstate',()=>{if(!leu)return;if(gav.open)gav.close();A.anima?trocar(()=>seguir(history.state)):seguir(history.state);A.anima=false});
 // Erguer: arrasta o botão para cima e a luz sobe junto. Toque simples continua valendo.
 let puxao=null;const ALTO=90;
 document.addEventListener('pointerdown',ev=>{const b=ev.target.closest('.ergue');if(b&&!puxao){puxao={b,y:ev.clientY,id:ev.pointerId,d:0};try{b.setPointerCapture(ev.pointerId)}catch{}}});
@@ -750,12 +868,28 @@ const largar=ev=>{
   if(ev.type==='pointerup'&&p.d>=ALTO)A.feita();
 };
 for(const k of ['pointerup','pointercancel'])document.addEventListener(k,largar);
-document.addEventListener('click',ev=>{const b=ev.target.closest('[data-a]');if(!b||b.dataset.a==='feita'&&Date.now()-(A.calado||0)<400)return;A[b.dataset.a](b.dataset.v,b.dataset.k)});
+// Toque duplo: o segundo cai no botão que nasceu embaixo do dedo. No mesmo ponto só vale repetir o mesmo botão.
+let ultimoToque={t:-1e4},desceu=0;
+document.addEventListener('pointerdown',ev=>desceu=ev.timeStamp,true);
+document.addEventListener('click',ev=>{
+  const b=ev.target.closest('button,label,[data-a]');if(!b||!ev.detail)return; // detail 0: teclado ou leitor de tela, sem ponto
+  const q=[b.dataset.a??b.textContent,b.dataset.v,b.dataset.k].join('|'),u=ultimoToque,t=ev.timeStamp;
+  const outro=q!==u.q&&desceu-u.t<450&&Math.hypot(ev.clientX-u.x,ev.clientY-u.y)<30;
+  if(outro){ev.preventDefault();ev.stopPropagation();u.t=t}else ultimoToque={q,t,x:ev.clientX,y:ev.clientY};
+},true);
+document.addEventListener('click',ev=>{const b=ev.target.closest('[data-a]');if(!b||b.dataset.a==='feita'&&Math.abs(Date.now()-(A.calado||0))<400)return;A[b.dataset.a](b.dataset.v,b.dataset.k)});
 document.addEventListener('change',async ev=>{
   const f=ev.target.files?.[0];if(!f)return;
   if('copia' in ev.target.dataset)return importar(f);
-  try{const img=await reduzir(f);if($('#novo-n')){novo.foto=img;desenharNovo()}else{await guardarFoto(atual,img);gavAjustes()}}
-  catch{avisar("Couldn't read this photo.")}
+  // o dono é decidido agora: ele pode trocar de tela enquanto a foto é reduzida
+  const n=$('#novo-n')&&gav.open?novo:null,dono=atual;
+  try{
+    const img=await reduzir(f);
+    if(n&&!n.id){n.foto=img;if(n===novo&&gav.open&&$('#novo-n'))desenharNovo();return}
+    const id=n?n.id:dono;if(!achar(id))return;
+    await guardarFoto(id,img);
+    if(!n&&gav.open&&$('#aj-n')&&atual===id)gavAjustes();else redesenhar();
+  }catch{avisar("Couldn't read this photo.")}
 });
 
 /* ---------- conferir as regras ---------- */
@@ -777,14 +911,31 @@ window.__autoteste=()=>{
   ok(CATALOGO.every(c=>c.length===6),'catálogo com coluna faltando');
   const m=traduzir({exercicios:[{nome:'Supino reto no Smith',peso:42},{nome:'Remada unilateral com halter'},{nome:'Costas, aparelho 2'},{nome:'Máquina azul'}],naoTem:['Cadeira extensora']});
   ok(m.exercicios.map(e=>e.nome).join()==='Smith machine bench press,One-arm dumbbell row,Back machine 2,Máquina azul'&&m.exercicios[0].peso===42&&m.naoTem[0]==='Leg extension','tradução dos dados antigos');
+  const v=(id,nome,mais)=>({id,nome,tipo:'maquina',peso:40,series:3,min:8,max:12,descanso:90,...mais});
+  const a=traduzir({exercicios:[v('e12345678','Puxada na frente'),v('e123456780','Lat pulldown',{semPeso:true}),v('e123456781','Leg press')],series:s([8])});
+  ok(a.exercicios.map(e=>e.id+e.nome+e.peso).join()==='e12345678Lat pulldown40,e123456781Leg press40','1ª versão: traduz, tira o repetido vazio e respeita nome escrito');
+  ok(Object.values(V1).every(i=>typeof i==='string'||CATALOGO[i])&&Object.keys(V1).length===31,'nomes da 1ª versão');
+  const b0={exercicios:[v('x','X'),v('y','Y')],series:s([8]),naoTem:['n'],copiaEm:0},j=juntar(b0,{...b0,exercicios:[v('x','X',{peso:50})],naoTem:[]},{...b0,exercicios:[v('x','X',{max:15}),v('y','Y')],series:s([8,9]),copiaEm:5});
+  ok(j.exercicios.length===1&&j.exercicios[0].peso===50&&j.exercicios[0].max===15&&j.series.length===2&&!j.naoTem.length&&j.copiaEm===5,'duas abas: junta o que cada uma mudou');
+  ok(sessoes(e,s([8,8],40,new Date(2026,11,28,23,59).getTime())).length===1,'meia-noite não parte o treino');
   return f;
 };
-(async()=>{
-  try{D={...D,...await ler('dados')};traduzir(D);fotos=await ler('fotos')||{};
-    if(!D.base){for(const c of CATALOGO)if(c[4]==='v'&&!conhecido(c[0]))criar(c[0],c[1],c[2]);D.base=1;await salvar()}}catch{avisar("This browser won't save data. Leave private mode.")}
+async function carregar(){
+  if(carregar.indo||leu)return;carregar.indo=true;
+  for(const espera of [0,300,1200])try{
+    await new Promise(r=>setTimeout(r,espera));
+    const [d,f]=await lerVarios(['dados','fotos']); // os dois ou nenhum
+    visto=d?JSON.stringify(d):null;D={...D,...d};fotos=f||{};leu=true;break;
+  }catch{}
+  carregar.indo=false;
+  if(!leu)return avisar("Couldn't open your weights. Nothing was changed.",carregar,'Try again',true);
+  $('#aviso').hidden=true;traduzir(D,fotos);
+  if(!D.base){for(const c of CATALOGO)if(c[4]==='v'&&!conhecido(c[0]))criar(c[0],c[1],c[2]);D.base=1}
+  if(JSON.stringify(D)!==visto)await salvar();
   larga.matches?(desenharLista(),ativos()[0]&&abrir(ativos()[0].id)):seguir(history.state);
-  if('serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('sw.js').catch(()=>{});
-})();
+}
+carregar();
+if('serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
 </body>
 </html>
